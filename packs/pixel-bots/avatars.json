@@ -1,0 +1,106 @@
+{
+  "format": 1,
+  "id": "pixel-bots",
+  "version": "1.0.0",
+  "name": "Pixel Bots",
+  "description": "Retro 16-bit studio sprites with full-bleed pixel backdrops and 5-state expressions.",
+  "locales": {
+    "zh-CN": {
+      "name": "像素小队",
+      "description": "复古掌机风 16×16 像素角色小队，全画幅场景配齐 5 状态差分表情。"
+    }
+  },
+  "license": "MIT",
+  "avatars": [
+    {
+      "id": "terminal-cat",
+      "name": {
+        "en": "TermiCat",
+        "zh-CN": "终端猫"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/terminal-cat-idle.svg",
+        "working": "assets/terminal-cat-working.svg",
+        "needs": "assets/terminal-cat-needs.svg",
+        "paused": "assets/terminal-cat-paused.svg",
+        "done": "assets/terminal-cat-done.svg"
+      }
+    },
+    {
+      "id": "robo-frog",
+      "name": {
+        "en": "HopBot",
+        "zh-CN": "青蛙机"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/robo-frog-idle.svg",
+        "working": "assets/robo-frog-working.svg",
+        "needs": "assets/robo-frog-needs.svg",
+        "paused": "assets/robo-frog-paused.svg",
+        "done": "assets/robo-frog-done.svg"
+      }
+    },
+    {
+      "id": "astro-fox",
+      "name": {
+        "en": "AstroFox",
+        "zh-CN": "宇航狐"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/astro-fox-idle.svg",
+        "working": "assets/astro-fox-working.svg",
+        "needs": "assets/astro-fox-needs.svg",
+        "paused": "assets/astro-fox-paused.svg",
+        "done": "assets/astro-fox-done.svg"
+      }
+    },
+    {
+      "id": "mecha-duck",
+      "name": {
+        "en": "QuackOS",
+        "zh-CN": "像素鸭"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/mecha-duck-idle.svg",
+        "working": "assets/mecha-duck-working.svg",
+        "needs": "assets/mecha-duck-needs.svg",
+        "paused": "assets/mecha-duck-paused.svg",
+        "done": "assets/mecha-duck-done.svg"
+      }
+    },
+    {
+      "id": "ghost-shell",
+      "name": {
+        "en": "ShellGhost",
+        "zh-CN": "幽灵壳"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/ghost-shell-idle.svg",
+        "working": "assets/ghost-shell-working.svg",
+        "needs": "assets/ghost-shell-needs.svg",
+        "paused": "assets/ghost-shell-paused.svg",
+        "done": "assets/ghost-shell-done.svg"
+      }
+    },
+    {
+      "id": "bento-bot",
+      "name": {
+        "en": "BentoBot",
+        "zh-CN": "便当机"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/bento-bot-idle.svg",
+        "working": "assets/bento-bot-working.svg",
+        "needs": "assets/bento-bot-needs.svg",
+        "paused": "assets/bento-bot-paused.svg",
+        "done": "assets/bento-bot-done.svg"
+      }
+    }
+  ]
+}

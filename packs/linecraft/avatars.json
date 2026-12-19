@@ -1,0 +1,112 @@
+{
+  "format": 1,
+  "id": "linecraft",
+  "version": "1.0.0",
+  "name": "Linecraft Crew",
+  "description": "Crisp ink-and-paper desk bots with 5-state expressions that adapt to every Kettu palette.",
+  "locales": {
+    "zh-CN": {
+      "name": "线稿工坊",
+      "description": "干净利落的纸墨线稿机器人，支持 5 状态差分表情并自动适配 Kettu 全套 8 色板。"
+    }
+  },
+  "license": "MIT",
+  "avatars": [
+    {
+      "id": "architect",
+      "name": {
+        "en": "Architect",
+        "zh-CN": "架构师"
+      },
+      "mode": "tinted",
+      "defaultPalette": "indigo",
+      "states": {
+        "idle": "assets/architect-idle.svg",
+        "working": "assets/architect-working.svg",
+        "needs": "assets/architect-needs.svg",
+        "paused": "assets/architect-paused.svg",
+        "done": "assets/architect-done.svg"
+      }
+    },
+    {
+      "id": "reviewer",
+      "name": {
+        "en": "Reviewer",
+        "zh-CN": "审查员"
+      },
+      "mode": "tinted",
+      "defaultPalette": "sage",
+      "states": {
+        "idle": "assets/reviewer-idle.svg",
+        "working": "assets/reviewer-working.svg",
+        "needs": "assets/reviewer-needs.svg",
+        "paused": "assets/reviewer-paused.svg",
+        "done": "assets/reviewer-done.svg"
+      }
+    },
+    {
+      "id": "shipper",
+      "name": {
+        "en": "Shipper",
+        "zh-CN": "发布官"
+      },
+      "mode": "tinted",
+      "defaultPalette": "fox",
+      "states": {
+        "idle": "assets/shipper-idle.svg",
+        "working": "assets/shipper-working.svg",
+        "needs": "assets/shipper-needs.svg",
+        "paused": "assets/shipper-paused.svg",
+        "done": "assets/shipper-done.svg"
+      }
+    },
+    {
+      "id": "sentry",
+      "name": {
+        "en": "Sentry",
+        "zh-CN": "哨兵"
+      },
+      "mode": "tinted",
+      "defaultPalette": "amber",
+      "states": {
+        "idle": "assets/sentry-idle.svg",
+        "working": "assets/sentry-working.svg",
+        "needs": "assets/sentry-needs.svg",
+        "paused": "assets/sentry-paused.svg",
+        "done": "assets/sentry-done.svg"
+      }
+    },
+    {
+      "id": "scribe",
+      "name": {
+        "en": "Scribe",
+        "zh-CN": "记录员"
+      },
+      "mode": "tinted",
+      "defaultPalette": "plum",
+      "states": {
+        "idle": "assets/scribe-idle.svg",
+        "working": "assets/scribe-working.svg",
+        "needs": "assets/scribe-needs.svg",
+        "paused": "assets/scribe-paused.svg",
+        "done": "assets/scribe-done.svg"
+      }
+    },
+    {
+      "id": "spark",
+      "name": {
+        "en": "Spark",
+        "zh-CN": "灵感机"
+      },
+      "mode": "tinted",
+      "defaultPalette": "cyan",
+      "states": {
+        "idle": "assets/spark-idle.svg",
+        "working": "assets/spark-working.svg",
+        "needs": "assets/spark-needs.svg",
+        "paused": "assets/spark-paused.svg",
+        "done": "assets/spark-done.svg"
+      }
+    }
+  ]
+}

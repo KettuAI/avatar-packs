@@ -1,0 +1,106 @@
+{
+  "format": 1,
+  "id": "clay-buddies",
+  "version": "1.0.0",
+  "name": "Clay Buddies",
+  "description": "Soft tactile studio companions with warm clay gradients and 5-state moods.",
+  "locales": {
+    "zh-CN": {
+      "name": "软陶伙伴",
+      "description": "温润柔和的软陶桌面小伙伴，自带渐变光影背景与 5 状态情绪差分。"
+    }
+  },
+  "license": "MIT",
+  "avatars": [
+    {
+      "id": "mochi",
+      "name": {
+        "en": "Mochi",
+        "zh-CN": "麻薯"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/mochi-idle.svg",
+        "working": "assets/mochi-working.svg",
+        "needs": "assets/mochi-needs.svg",
+        "paused": "assets/mochi-paused.svg",
+        "done": "assets/mochi-done.svg"
+      }
+    },
+    {
+      "id": "pebble",
+      "name": {
+        "en": "Pebble",
+        "zh-CN": "鹅卵石"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/pebble-idle.svg",
+        "working": "assets/pebble-working.svg",
+        "needs": "assets/pebble-needs.svg",
+        "paused": "assets/pebble-paused.svg",
+        "done": "assets/pebble-done.svg"
+      }
+    },
+    {
+      "id": "ember",
+      "name": {
+        "en": "Ember",
+        "zh-CN": "小火苗"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/ember-idle.svg",
+        "working": "assets/ember-working.svg",
+        "needs": "assets/ember-needs.svg",
+        "paused": "assets/ember-paused.svg",
+        "done": "assets/ember-done.svg"
+      }
+    },
+    {
+      "id": "cloud",
+      "name": {
+        "en": "Nimbus",
+        "zh-CN": "云朵"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/cloud-idle.svg",
+        "working": "assets/cloud-working.svg",
+        "needs": "assets/cloud-needs.svg",
+        "paused": "assets/cloud-paused.svg",
+        "done": "assets/cloud-done.svg"
+      }
+    },
+    {
+      "id": "berry",
+      "name": {
+        "en": "Berry",
+        "zh-CN": "浆果"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/berry-idle.svg",
+        "working": "assets/berry-working.svg",
+        "needs": "assets/berry-needs.svg",
+        "paused": "assets/berry-paused.svg",
+        "done": "assets/berry-done.svg"
+      }
+    },
+    {
+      "id": "orbit",
+      "name": {
+        "en": "Orbit",
+        "zh-CN": "小行星"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/orbit-idle.svg",
+        "working": "assets/orbit-working.svg",
+        "needs": "assets/orbit-needs.svg",
+        "paused": "assets/orbit-paused.svg",
+        "done": "assets/orbit-done.svg"
+      }
+    }
+  ]
+}
