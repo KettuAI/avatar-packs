@@ -1,0 +1,208 @@
+{
+  "format": 1,
+  "id": "origami",
+  "version": "1.0.0",
+  "name": "Origami Animals",
+  "description": "Kettu’s signature twelve folded-paper animals as a static 5-state avatar pack.",
+  "locales": {
+    "zh-CN": {
+      "name": "折纸动物",
+      "description": "Kettu 标志性 12 只折纸动物的官方标准 5 状态静态头像包，自动适配全部 8 色板。"
+    }
+  },
+  "license": "MIT",
+  "avatars": [
+    {
+      "id": "fox",
+      "name": {
+        "en": "Fox",
+        "zh-CN": "狐狸"
+      },
+      "mode": "tinted",
+      "defaultPalette": "fox",
+      "states": {
+        "idle": "assets/fox-idle.svg",
+        "working": "assets/fox-working.svg",
+        "needs": "assets/fox-needs.svg",
+        "paused": "assets/fox-paused.svg",
+        "done": "assets/fox-done.svg"
+      }
+    },
+    {
+      "id": "owl",
+      "name": {
+        "en": "Owl",
+        "zh-CN": "猫头鹰"
+      },
+      "mode": "tinted",
+      "defaultPalette": "indigo",
+      "states": {
+        "idle": "assets/owl-idle.svg",
+        "working": "assets/owl-working.svg",
+        "needs": "assets/owl-needs.svg",
+        "paused": "assets/owl-paused.svg",
+        "done": "assets/owl-done.svg"
+      }
+    },
+    {
+      "id": "whale",
+      "name": {
+        "en": "Whale",
+        "zh-CN": "鲸鱼"
+      },
+      "mode": "tinted",
+      "defaultPalette": "plum",
+      "states": {
+        "idle": "assets/whale-idle.svg",
+        "working": "assets/whale-working.svg",
+        "needs": "assets/whale-needs.svg",
+        "paused": "assets/whale-paused.svg",
+        "done": "assets/whale-done.svg"
+      }
+    },
+    {
+      "id": "turtle",
+      "name": {
+        "en": "Turtle",
+        "zh-CN": "海龟"
+      },
+      "mode": "tinted",
+      "defaultPalette": "sage",
+      "states": {
+        "idle": "assets/turtle-idle.svg",
+        "working": "assets/turtle-working.svg",
+        "needs": "assets/turtle-needs.svg",
+        "paused": "assets/turtle-paused.svg",
+        "done": "assets/turtle-done.svg"
+      }
+    },
+    {
+      "id": "penguin",
+      "name": {
+        "en": "Penguin",
+        "zh-CN": "企鹅"
+      },
+      "mode": "tinted",
+      "defaultPalette": "cyan",
+      "states": {
+        "idle": "assets/penguin-idle.svg",
+        "working": "assets/penguin-working.svg",
+        "needs": "assets/penguin-needs.svg",
+        "paused": "assets/penguin-paused.svg",
+        "done": "assets/penguin-done.svg"
+      }
+    },
+    {
+      "id": "elephant",
+      "name": {
+        "en": "Elephant",
+        "zh-CN": "大象"
+      },
+      "mode": "tinted",
+      "defaultPalette": "slate",
+      "states": {
+        "idle": "assets/elephant-idle.svg",
+        "working": "assets/elephant-working.svg",
+        "needs": "assets/elephant-needs.svg",
+        "paused": "assets/elephant-paused.svg",
+        "done": "assets/elephant-done.svg"
+      }
+    },
+    {
+      "id": "rabbit",
+      "name": {
+        "en": "Rabbit",
+        "zh-CN": "兔子"
+      },
+      "mode": "tinted",
+      "defaultPalette": "rose",
+      "states": {
+        "idle": "assets/rabbit-idle.svg",
+        "working": "assets/rabbit-working.svg",
+        "needs": "assets/rabbit-needs.svg",
+        "paused": "assets/rabbit-paused.svg",
+        "done": "assets/rabbit-done.svg"
+      }
+    },
+    {
+      "id": "bear",
+      "name": {
+        "en": "Bear",
+        "zh-CN": "小熊"
+      },
+      "mode": "tinted",
+      "defaultPalette": "amber",
+      "states": {
+        "idle": "assets/bear-idle.svg",
+        "working": "assets/bear-working.svg",
+        "needs": "assets/bear-needs.svg",
+        "paused": "assets/bear-paused.svg",
+        "done": "assets/bear-done.svg"
+      }
+    },
+    {
+      "id": "lion",
+      "name": {
+        "en": "Lion",
+        "zh-CN": "小狮子"
+      },
+      "mode": "tinted",
+      "defaultPalette": "amber",
+      "states": {
+        "idle": "assets/lion-idle.svg",
+        "working": "assets/lion-working.svg",
+        "needs": "assets/lion-needs.svg",
+        "paused": "assets/lion-paused.svg",
+        "done": "assets/lion-done.svg"
+      }
+    },
+    {
+      "id": "snail",
+      "name": {
+        "en": "Snail",
+        "zh-CN": "蜗牛"
+      },
+      "mode": "tinted",
+      "defaultPalette": "fox",
+      "states": {
+        "idle": "assets/snail-idle.svg",
+        "working": "assets/snail-working.svg",
+        "needs": "assets/snail-needs.svg",
+        "paused": "assets/snail-paused.svg",
+        "done": "assets/snail-done.svg"
+      }
+    },
+    {
+      "id": "bat",
+      "name": {
+        "en": "Bat",
+        "zh-CN": "蝙蝠"
+      },
+      "mode": "tinted",
+      "defaultPalette": "plum",
+      "states": {
+        "idle": "assets/bat-idle.svg",
+        "working": "assets/bat-working.svg",
+        "needs": "assets/bat-needs.svg",
+        "paused": "assets/bat-paused.svg",
+        "done": "assets/bat-done.svg"
+      }
+    },
+    {
+      "id": "lamb",
+      "name": {
+        "en": "Lamb",
+        "zh-CN": "小羊"
+      },
+      "mode": "tinted",
+      "defaultPalette": "cyan",
+      "states": {
+        "idle": "assets/lamb-idle.svg",
+        "working": "assets/lamb-working.svg",
+        "needs": "assets/lamb-needs.svg",
+        "paused": "assets/lamb-paused.svg",
+        "done": "assets/lamb-done.svg"
+      }
+    }
+  ]
+}

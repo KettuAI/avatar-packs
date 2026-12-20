@@ -1,19 +1,25 @@
 #!/usr/bin/env node
-// Validates every Bot avatar pack under packs/ against Kettu's Tier 1 avatar-pack spec.
+// Validates Kettu Bot avatar packs against the Tier 1 avatar-pack spec (SPEC.md).
+// Usage:
+//   node scripts/validate.mjs                     # validates packs/* and templates/starter-pack
+//   node scripts/validate.mjs path/to/my-pack     # validates one or more explicit pack directories
 
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const PACKS_DIR = path.join(ROOT, 'packs')
+const STARTER_DIR = path.join(ROOT, 'templates', 'starter-pack')
 const STATES = new Set(['idle', 'working', 'needs', 'paused', 'done'])
 const MODES = new Set(['tinted', 'fullBleed'])
 const PALETTES = new Set(['fox', 'slate', 'sage', 'indigo', 'amber', 'rose', 'cyan', 'plum'])
 const PACK_ID_RE = /^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$/
 const AVATAR_ID_RE = /^[a-z0-9](?:[a-z0-9_-]{0,46}[a-z0-9])?$/
+const SEMVER_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/
 const MAX_PACK_BYTES = 5 * 1024 * 1024
 const MAX_PACK_FILES = 150
+const MAX_MANIFEST_BYTES = 128 * 1024
 const MAX_IMAGE_BYTES = 128 * 1024
 const MIN_DIM = 128
 const MAX_DIM = 1024
@@ -44,6 +50,7 @@ function inspectBitmap(bytes) {
 function walkFiles(dir, base = '') {
   const out = []
   for (const name of readdirSync(dir)) {
+    if (name === '.DS_Store') continue
     const abs = path.join(dir, name)
     const rel = base ? `${base}/${name}` : name
     const st = statSync(abs)
@@ -72,28 +79,48 @@ function checkSvg(text, rel) {
   return null
 }
 
-let failures = 0
-for (const slug of readdirSync(PACKS_DIR).sort()) {
-  const packDir = path.join(PACKS_DIR, slug)
-  if (!statSync(packDir).isDirectory()) continue
+function validatePackDir(packDir, { requireFolderIdMatch = true } = {}) {
+  const label = path.relative(ROOT, packDir) || path.basename(packDir)
+  const slug = path.basename(packDir)
   const files = walkFiles(packDir)
   const totalBytes = files.reduce((s, f) => s + f.size, 0)
   const problems = []
 
-  if (files.length > MAX_PACK_FILES) problems.push(`too many files: ${files.length}`)
-  if (totalBytes > MAX_PACK_BYTES) problems.push(`too large: ${totalBytes} bytes`)
+  if (files.length > MAX_PACK_FILES) problems.push(`too many files: ${files.length} (max ${MAX_PACK_FILES})`)
+  if (totalBytes > MAX_PACK_BYTES) problems.push(`too large: ${totalBytes} bytes (max ${MAX_PACK_BYTES})`)
 
+  for (const f of files) {
+    const lower = f.rel.toLowerCase()
+    if (f.rel === 'avatars.json' || lower === 'readme.md' || lower === 'license' || lower === 'license.txt') {
+      continue
+    }
+    if (!f.rel.startsWith('assets/')) {
+      problems.push(`${f.rel}: files outside avatars.json / README.md / LICENSE must live under assets/`)
+    }
+  }
+
+  let avatarCount = 0
+  const usedStates = new Set()
   const manifestFile = files.find((f) => f.rel === 'avatars.json')
   if (!manifestFile) {
     problems.push('missing avatars.json')
+  } else if (manifestFile.size > MAX_MANIFEST_BYTES) {
+    problems.push(`avatars.json exceeds ${MAX_MANIFEST_BYTES / 1024} KB`)
   } else {
     const manifest = JSON.parse(readFileSync(manifestFile.abs, 'utf8'))
     if (manifest.format !== 1) problems.push(`format must be 1, got ${manifest.format}`)
     if (!PACK_ID_RE.test(manifest.id ?? '')) problems.push(`invalid pack id: ${manifest.id}`)
-    if (manifest.id !== slug) problems.push(`pack id ${manifest.id} does not match folder ${slug}`)
+    if (requireFolderIdMatch && manifest.id !== slug) {
+      problems.push(`pack id ${manifest.id} does not match folder ${slug}`)
+    }
+    if (typeof manifest.version !== 'string' || !SEMVER_RE.test(manifest.version)) {
+      problems.push(`invalid SemVer version: ${manifest.version}`)
+    }
+    if (!manifest.name) problems.push('missing pack name')
     if (!Array.isArray(manifest.avatars) || manifest.avatars.length < 1 || manifest.avatars.length > 24) {
       problems.push('avatars must have 1..24 entries')
     } else {
+      avatarCount = manifest.avatars.length
       const seen = new Set()
       for (const av of manifest.avatars) {
         if (!AVATAR_ID_RE.test(av.id ?? '') || seen.has(av.id)) {
@@ -107,10 +134,16 @@ for (const slug of readdirSync(PACKS_DIR).sort()) {
         if (!av.states?.idle) problems.push(`${av.id}: missing idle state`)
         for (const [st, rel] of Object.entries(av.states ?? {})) {
           if (!STATES.has(st)) problems.push(`${av.id}: unknown state ${st}`)
+          else usedStates.add(st)
+          if (typeof rel !== 'string' || !rel.startsWith('assets/')) {
+            problems.push(`${av.id}.${st}: asset path must start with assets/ (got ${rel})`)
+            continue
+          }
           const found = files.find((f) => f.rel === rel)
           if (!found) {
             problems.push(`${av.id}.${st}: missing file ${rel}`)
           } else {
+            if (found.size === 0) problems.push(`${rel}: empty image file`)
             if (found.size > MAX_IMAGE_BYTES) problems.push(`${rel}: exceeds 128 KB (${found.size})`)
             if (rel.endsWith('.svg')) {
               const err = checkSvg(readFileSync(found.abs, 'utf8'), rel)
@@ -135,10 +168,37 @@ for (const slug of readdirSync(PACKS_DIR).sort()) {
   }
 
   if (problems.length > 0) {
-    console.error(`FAIL ${slug}:\n  - ${problems.join('\n  - ')}`)
+    console.error(`FAIL ${label}:\n  - ${problems.join('\n  - ')}`)
+    return false
+  }
+  console.log(
+    `OK   ${label}: ${avatarCount} avatars, ${usedStates.size}/5 states, ${files.length} files, ${(totalBytes / 1024).toFixed(1)} KB`,
+  )
+  return true
+}
+
+const cliArgs = process.argv.slice(2)
+const targets =
+  cliArgs.length > 0
+    ? cliArgs.map((arg) => ({ dir: path.resolve(arg), requireFolderIdMatch: false }))
+    : [
+        ...readdirSync(PACKS_DIR)
+          .sort()
+          .map((slug) => path.join(PACKS_DIR, slug))
+          .filter((d) => statSync(d).isDirectory())
+          .map((dir) => ({ dir, requireFolderIdMatch: true })),
+        ...(existsSync(STARTER_DIR) ? [{ dir: STARTER_DIR, requireFolderIdMatch: true }] : []),
+      ]
+
+let failures = 0
+for (const target of targets) {
+  if (!existsSync(target.dir) || !statSync(target.dir).isDirectory()) {
+    console.error(`FAIL ${target.dir}: not a directory`)
     failures++
-  } else {
-    console.log(`OK   ${slug}: ${files.length} files, ${(totalBytes / 1024).toFixed(1)} KB`)
+    continue
+  }
+  if (!validatePackDir(target.dir, { requireFolderIdMatch: target.requireFolderIdMatch })) {
+    failures++
   }
 }
 
