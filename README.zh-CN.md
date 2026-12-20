@@ -14,6 +14,9 @@
 | [线稿工坊](./packs/linecraft) | Linecraft Crew | `tinted`（自动适配 Kettu 全部 8 色板） | 6 个（架构师、审查员、发布官、哨兵、记录员、灵感机） | 完整 5 状态 | MIT |
 | [像素小队](./packs/pixel-bots) | Pixel Bots | `fullBleed`（16×16 锐利像素画） | 6 个（终端猫、青蛙机、宇航狐、像素鸭、幽灵壳、便当机） | 完整 5 状态 | MIT |
 | [软陶伙伴](./packs/clay-buddies) | Clay Buddies | `fullBleed`（柔光渐变软陶质感） | 6 个（麻薯、鹅卵石、小火苗、云朵、浆果、小行星） | 完整 5 状态 | MIT |
+| [Fluent 3D 伙伴](./packs/fluent-3d) | Fluent 3D Crew | `fullBleed`（256×256 立体 3D WebP，基于 Microsoft Fluent Emoji） | 12 个（机器人、小狐狸、橘猫、小幽灵、猫头鹰、小章鱼、像素怪、独角兽、企鹅、熊猫、柴犬、青蛙） | 完整 5 状态 | MIT |
+| [日系萌物](./packs/kawaii-buddies) | Kawaii Buddies | `tinted`（基于 React Kawaii 原生情绪 SVG，适配全部 8 色板） | 12 个（萌幽灵、团子猫、小星球、赛博仔、宇航员、小窗口、咖啡杯、冰淇淋、小书包、对话泡、文件夹、笔记页） | 完整 5 状态 | MIT |
+| [极简线稿人](./packs/notionists) | Notionists Crew | `tinted`（CC0 手绘线稿人物与手势，适配全部 8 色板） | 12 个（极客、设计师、分析师、侦察员、撰稿人、策展人、架构师、运维官、研究员、构建者、领航员、导师） | 完整 5 状态 | CC0-1.0 |
 
 ## 社区创作与贡献
 

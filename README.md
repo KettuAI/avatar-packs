@@ -14,6 +14,9 @@ Official Bot avatar packs and open format specification for the **Kettu Marketpl
 | [Linecraft Crew](./packs/linecraft) | 线稿工坊 | `tinted` (adapts to all 8 Kettu palettes) | 6 (`architect`, `reviewer`, `shipper`, `sentry`, `scribe`, `spark`) | All 5 | MIT |
 | [Pixel Bots](./packs/pixel-bots) | 像素小队 | `fullBleed` (16×16 crisp pixel art) | 6 (`terminal-cat`, `robo-frog`, `astro-fox`, `mecha-duck`, `ghost-shell`, `bento-bot`) | All 5 | MIT |
 | [Clay Buddies](./packs/clay-buddies) | 软陶伙伴 | `fullBleed` (soft 3D clay gradients) | 6 (`mochi`, `pebble`, `ember`, `cloud`, `berry`, `orbit`) | All 5 | MIT |
+| [Fluent 3D Crew](./packs/fluent-3d) | Fluent 3D 伙伴 | `fullBleed` (256×256 studio-lit 3D WebP, Microsoft Fluent Emoji) | 12 (`robot`, `fox`, `cat`, `ghost`, `owl`, `octopus`, `alien-monster`, `unicorn`, `penguin`, `panda`, `dog`, `frog`) | All 5 | MIT |
+| [Kawaii Buddies](./packs/kawaii-buddies) | 日系萌物 | `tinted` (React Kawaii native-mood SVG; adapts to all 8 Kettu palettes) | 12 (`ghost`, `cat`, `planet`, `cyborg`, `astronaut`, `browser`, `mug`, `ice-cream`, `backpack`, `speech-bubble`, `folder`, `file`) | All 5 | MIT |
+| [Notionists Crew](./packs/notionists) | 极简线稿人 | `tinted` (CC0 editorial ink portraits; adapts to all 8 Kettu palettes) | 12 (`hacker`, `designer`, `analyst`, `scout`, `writer`, `curator`, `architect`, `ops`, `researcher`, `builder`, `navigator`, `mentor`) | All 5 | CC0-1.0 |
 
 ## Create & Contribute Your Own Pack
 
