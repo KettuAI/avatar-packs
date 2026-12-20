@@ -1,0 +1,196 @@
+{
+  "format": 1,
+  "id": "plush-blobs",
+  "version": "1.0.0",
+  "name": "Plush Blobs",
+  "description": "Tactile fuzzy plush companions with sculpted cream felt eyes and 5-state expressions.",
+  "locales": {
+    "zh-CN": {
+      "name": "毛绒萌团",
+      "description": "软乎乎的毛绒质感几何小伙伴，奶油毛毡双眼配 5 状态差分表情，256 px 精致呈现。"
+    }
+  },
+  "license": "MIT",
+  "avatars": [
+    {
+      "id": "ghost",
+      "name": {
+        "en": "Velvet Ghost",
+        "zh-CN": "绒绒幽灵"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/ghost-idle.webp",
+        "working": "assets/ghost-working.webp",
+        "needs": "assets/ghost-needs.webp",
+        "paused": "assets/ghost-paused.webp",
+        "done": "assets/ghost-done.webp"
+      }
+    },
+    {
+      "id": "squircle",
+      "name": {
+        "en": "Moss Cushion",
+        "zh-CN": "青苔方枕"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/squircle-idle.webp",
+        "working": "assets/squircle-working.webp",
+        "needs": "assets/squircle-needs.webp",
+        "paused": "assets/squircle-paused.webp",
+        "done": "assets/squircle-done.webp"
+      }
+    },
+    {
+      "id": "triangle",
+      "name": {
+        "en": "Honey Puff",
+        "zh-CN": "蜂蜜三角"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/triangle-idle.webp",
+        "working": "assets/triangle-working.webp",
+        "needs": "assets/triangle-needs.webp",
+        "paused": "assets/triangle-paused.webp",
+        "done": "assets/triangle-done.webp"
+      }
+    },
+    {
+      "id": "hexagon",
+      "name": {
+        "en": "Coral Plush",
+        "zh-CN": "珊瑚毛球"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/hexagon-idle.webp",
+        "working": "assets/hexagon-working.webp",
+        "needs": "assets/hexagon-needs.webp",
+        "paused": "assets/hexagon-paused.webp",
+        "done": "assets/hexagon-done.webp"
+      }
+    },
+    {
+      "id": "circle",
+      "name": {
+        "en": "Sky Pom",
+        "zh-CN": "晴蓝绒球"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/circle-idle.webp",
+        "working": "assets/circle-working.webp",
+        "needs": "assets/circle-needs.webp",
+        "paused": "assets/circle-paused.webp",
+        "done": "assets/circle-done.webp"
+      }
+    },
+    {
+      "id": "cloud",
+      "name": {
+        "en": "Cotton Cloud",
+        "zh-CN": "软棉云团"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/cloud-idle.webp",
+        "working": "assets/cloud-working.webp",
+        "needs": "assets/cloud-needs.webp",
+        "paused": "assets/cloud-paused.webp",
+        "done": "assets/cloud-done.webp"
+      }
+    },
+    {
+      "id": "octopus",
+      "name": {
+        "en": "Matcha Octo",
+        "zh-CN": "抹茶章鱼"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/octopus-idle.webp",
+        "working": "assets/octopus-working.webp",
+        "needs": "assets/octopus-needs.webp",
+        "paused": "assets/octopus-paused.webp",
+        "done": "assets/octopus-done.webp"
+      }
+    },
+    {
+      "id": "droplet",
+      "name": {
+        "en": "Dew Drop",
+        "zh-CN": "露珠绒滴"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/droplet-idle.webp",
+        "working": "assets/droplet-working.webp",
+        "needs": "assets/droplet-needs.webp",
+        "paused": "assets/droplet-paused.webp",
+        "done": "assets/droplet-done.webp"
+      }
+    },
+    {
+      "id": "jellyfish",
+      "name": {
+        "en": "Peony Jelly",
+        "zh-CN": "莓绒水母"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/jellyfish-idle.webp",
+        "working": "assets/jellyfish-working.webp",
+        "needs": "assets/jellyfish-needs.webp",
+        "paused": "assets/jellyfish-paused.webp",
+        "done": "assets/jellyfish-done.webp"
+      }
+    },
+    {
+      "id": "pebble",
+      "name": {
+        "en": "Apricot Wool",
+        "zh-CN": "杏橘绒石"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/pebble-idle.webp",
+        "working": "assets/pebble-working.webp",
+        "needs": "assets/pebble-needs.webp",
+        "paused": "assets/pebble-paused.webp",
+        "done": "assets/pebble-done.webp"
+      }
+    },
+    {
+      "id": "diamond",
+      "name": {
+        "en": "Iris Gem",
+        "zh-CN": "紫绒菱晶"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/diamond-idle.webp",
+        "working": "assets/diamond-working.webp",
+        "needs": "assets/diamond-needs.webp",
+        "paused": "assets/diamond-paused.webp",
+        "done": "assets/diamond-done.webp"
+      }
+    },
+    {
+      "id": "capsule",
+      "name": {
+        "en": "Charcoal Felt",
+        "zh-CN": "炭黑毛毡"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/capsule-idle.webp",
+        "working": "assets/capsule-working.webp",
+        "needs": "assets/capsule-needs.webp",
+        "paused": "assets/capsule-paused.webp",
+        "done": "assets/capsule-done.webp"
+      }
+    }
+  ]
+}

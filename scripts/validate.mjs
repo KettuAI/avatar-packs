@@ -15,6 +15,31 @@ const AVATAR_ID_RE = /^[a-z0-9](?:[a-z0-9_-]{0,46}[a-z0-9])?$/
 const MAX_PACK_BYTES = 5 * 1024 * 1024
 const MAX_PACK_FILES = 150
 const MAX_IMAGE_BYTES = 128 * 1024
+const MIN_DIM = 128
+const MAX_DIM = 1024
+
+function inspectBitmap(bytes) {
+  const ascii = (at, text) => [...text].every((ch, i) => bytes[at + i] === ch.charCodeAt(0))
+  const has = (end) => bytes.byteLength >= end
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  if (has(24) && ascii(0, '\x89PNG\r\n\x1a\n') && ascii(12, 'IHDR')) {
+    return { type: 'image/png', width: view.getUint32(16), height: view.getUint32(20) }
+  }
+  if (has(16) && ascii(0, 'RIFF') && ascii(8, 'WEBP')) {
+    if (has(30) && ascii(12, 'VP8 ') && bytes[23] === 0x9d && bytes[24] === 0x01 && bytes[25] === 0x2a) {
+      return { type: 'image/webp', width: view.getUint16(26, true) & 0x3fff, height: view.getUint16(28, true) & 0x3fff }
+    }
+    if (has(25) && ascii(12, 'VP8L') && bytes[20] === 0x2f) {
+      const bits = view.getUint32(21, true)
+      return { type: 'image/webp', width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 }
+    }
+    if (has(30) && ascii(12, 'VP8X')) {
+      const u24 = (at) => bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16)
+      return { type: 'image/webp', width: u24(24) + 1, height: u24(27) + 1 }
+    }
+  }
+  return null
+}
 
 function walkFiles(dir, base = '') {
   const out = []
@@ -90,6 +115,18 @@ for (const slug of readdirSync(PACKS_DIR).sort()) {
             if (rel.endsWith('.svg')) {
               const err = checkSvg(readFileSync(found.abs, 'utf8'), rel)
               if (err) problems.push(err)
+            } else if (rel.endsWith('.png') || rel.endsWith('.webp')) {
+              const info = inspectBitmap(readFileSync(found.abs))
+              const expected = rel.endsWith('.png') ? 'image/png' : 'image/webp'
+              if (!info || info.type !== expected) {
+                problems.push(`${rel}: invalid ${expected} header`)
+              } else if (info.width !== info.height) {
+                problems.push(`${rel}: must be square (${info.width}x${info.height})`)
+              } else if (info.width < MIN_DIM || info.width > MAX_DIM) {
+                problems.push(`${rel}: dimensions out of range (${info.width}x${info.height})`)
+              }
+            } else {
+              problems.push(`${rel}: unsupported image extension`)
             }
           }
         }

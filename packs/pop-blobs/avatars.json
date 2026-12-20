@@ -1,0 +1,196 @@
+{
+  "format": 1,
+  "id": "pop-blobs",
+  "version": "1.0.0",
+  "name": "Pop Blobs",
+  "description": "Bold minimalist geometric shapes with cutout eyes and crisp 5-state expressions.",
+  "locales": {
+    "zh-CN": {
+      "name": "几何萌团",
+      "description": "极简高饱和几何萌物，标志性镂空白眼配 5 状态差分表情，大小尺寸都一眼可辨。"
+    }
+  },
+  "license": "MIT",
+  "avatars": [
+    {
+      "id": "ghost",
+      "name": {
+        "en": "Bloop Ghost",
+        "zh-CN": "小幽灵"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/ghost-idle.svg",
+        "working": "assets/ghost-working.svg",
+        "needs": "assets/ghost-needs.svg",
+        "paused": "assets/ghost-paused.svg",
+        "done": "assets/ghost-done.svg"
+      }
+    },
+    {
+      "id": "squircle",
+      "name": {
+        "en": "Mint Cube",
+        "zh-CN": "青方圆"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/squircle-idle.svg",
+        "working": "assets/squircle-working.svg",
+        "needs": "assets/squircle-needs.svg",
+        "paused": "assets/squircle-paused.svg",
+        "done": "assets/squircle-done.svg"
+      }
+    },
+    {
+      "id": "triangle",
+      "name": {
+        "en": "Sunny Peak",
+        "zh-CN": "暖三角"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/triangle-idle.svg",
+        "working": "assets/triangle-working.svg",
+        "needs": "assets/triangle-needs.svg",
+        "paused": "assets/triangle-paused.svg",
+        "done": "assets/triangle-done.svg"
+      }
+    },
+    {
+      "id": "hexagon",
+      "name": {
+        "en": "Coral Hex",
+        "zh-CN": "珊瑚六边"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/hexagon-idle.svg",
+        "working": "assets/hexagon-working.svg",
+        "needs": "assets/hexagon-needs.svg",
+        "paused": "assets/hexagon-paused.svg",
+        "done": "assets/hexagon-done.svg"
+      }
+    },
+    {
+      "id": "circle",
+      "name": {
+        "en": "Cobalt Orb",
+        "zh-CN": "钴蓝圆团"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/circle-idle.svg",
+        "working": "assets/circle-working.svg",
+        "needs": "assets/circle-needs.svg",
+        "paused": "assets/circle-paused.svg",
+        "done": "assets/circle-done.svg"
+      }
+    },
+    {
+      "id": "cloud",
+      "name": {
+        "en": "Puff Cloud",
+        "zh-CN": "棉花云"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/cloud-idle.svg",
+        "working": "assets/cloud-working.svg",
+        "needs": "assets/cloud-needs.svg",
+        "paused": "assets/cloud-paused.svg",
+        "done": "assets/cloud-done.svg"
+      }
+    },
+    {
+      "id": "octopus",
+      "name": {
+        "en": "Sprout Octo",
+        "zh-CN": "青芽章鱼"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/octopus-idle.svg",
+        "working": "assets/octopus-working.svg",
+        "needs": "assets/octopus-needs.svg",
+        "paused": "assets/octopus-paused.svg",
+        "done": "assets/octopus-done.svg"
+      }
+    },
+    {
+      "id": "droplet",
+      "name": {
+        "en": "Aqua Drop",
+        "zh-CN": "晴空水滴"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/droplet-idle.svg",
+        "working": "assets/droplet-working.svg",
+        "needs": "assets/droplet-needs.svg",
+        "paused": "assets/droplet-paused.svg",
+        "done": "assets/droplet-done.svg"
+      }
+    },
+    {
+      "id": "jellyfish",
+      "name": {
+        "en": "Berry Jelly",
+        "zh-CN": "莓果水母"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/jellyfish-idle.svg",
+        "working": "assets/jellyfish-working.svg",
+        "needs": "assets/jellyfish-needs.svg",
+        "paused": "assets/jellyfish-paused.svg",
+        "done": "assets/jellyfish-done.svg"
+      }
+    },
+    {
+      "id": "pebble",
+      "name": {
+        "en": "Tangerine",
+        "zh-CN": "橘子石"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/pebble-idle.svg",
+        "working": "assets/pebble-working.svg",
+        "needs": "assets/pebble-needs.svg",
+        "paused": "assets/pebble-paused.svg",
+        "done": "assets/pebble-done.svg"
+      }
+    },
+    {
+      "id": "diamond",
+      "name": {
+        "en": "Iris Kite",
+        "zh-CN": "鸢尾菱晶"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/diamond-idle.svg",
+        "working": "assets/diamond-working.svg",
+        "needs": "assets/diamond-needs.svg",
+        "paused": "assets/diamond-paused.svg",
+        "done": "assets/diamond-done.svg"
+      }
+    },
+    {
+      "id": "capsule",
+      "name": {
+        "en": "Ink Pill",
+        "zh-CN": "曜石胶囊"
+      },
+      "mode": "fullBleed",
+      "states": {
+        "idle": "assets/capsule-idle.svg",
+        "working": "assets/capsule-working.svg",
+        "needs": "assets/capsule-needs.svg",
+        "paused": "assets/capsule-paused.svg",
+        "done": "assets/capsule-done.svg"
+      }
+    }
+  ]
+}
