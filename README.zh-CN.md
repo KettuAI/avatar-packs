@@ -17,6 +17,8 @@
 | [Fluent 3D 伙伴](./packs/fluent-3d) | Fluent 3D Crew | `fullBleed`（256×256 立体 3D WebP，基于 Microsoft Fluent Emoji） | 12 个（机器人、小狐狸、橘猫、小幽灵、猫头鹰、小章鱼、像素怪、独角兽、企鹅、熊猫、柴犬、青蛙） | 完整 5 状态 | MIT |
 | [日系萌物](./packs/kawaii-buddies) | Kawaii Buddies | `tinted`（基于 React Kawaii 原生情绪 SVG，适配全部 8 色板） | 12 个（萌幽灵、团子猫、小星球、赛博仔、宇航员、小窗口、咖啡杯、冰淇淋、小书包、对话泡、文件夹、笔记页） | 完整 5 状态 | MIT |
 | [极简线稿人](./packs/notionists) | Notionists Crew | `tinted`（CC0 手绘线稿人物与手势，适配全部 8 色板） | 12 个（极客、设计师、分析师、侦察员、撰稿人、策展人、架构师、运维官、研究员、构建者、领航员、导师） | 完整 5 状态 | CC0-1.0 |
+| [Micah 现代插画](./packs/micah) | Micah Studio | `fullBleed`（Micah Lanier 现代扁平矢量插画人物与柔光底色） | 12 个（玛雅、里奥、克洛伊、山姆、佐伊、凯、妮娜、麦克斯、艾莉亚、奥马尔、露娜、芬恩） | 完整 5 状态 | CC-BY-4.0 |
+| [极简几何脸](./packs/boring-beam) | Boring Beam | `fullBleed`（基于 Boring Avatars 的极简撞色几何笑脸 SVG） | 12 个（钴蓝笑脸、薄荷紫团、琥珀暖阳、莓果晴空、碧湖金光、鸢尾蜜桃、罂粟奶霜、棱镜青柠、橘子海军、三叶草、曜石晴蓝、兰花日光） | 完整 5 状态 | MIT |
 
 ## 社区创作与贡献
 
