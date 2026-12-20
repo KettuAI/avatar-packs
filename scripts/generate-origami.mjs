@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Generates the official @kettu-labs "Origami Animals" Bot avatar pack (12 folded-paper animals x
-// 5 expressive static states = 60 sanitized SVGs, tinted mode, MIT licensed).
+// 5 expressive static states = 60 sanitized SVGs + zero-script declarative motion rigs, tinted mode, MIT).
 
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -772,16 +772,254 @@ for (const animal of ANIMALS) {
   }
 }
 
+// Builds a compact, zero-script declarative AvatarRig JSON for any of the 12 origami animals.
+// Uses `paper:<tone>` tokens so Kettu dynamically recolors the animated animal across all 8 palettes.
+function buildOrigamiRig(animal) {
+  const stateMap = STATE_TRANSFORMS[animal.id] ?? {}
+  const fit = animal.fit
+  const [tx, ty] = animal.at
+  const v = r2(100 / fit)
+  const x0 = r2(50 - (tx * v) / 100)
+  const y0 = r2(50 - (ty * v) / 100)
+
+  let face = null
+
+  function convertNodes(nodes, parentPartId) {
+    const shapes = []
+    const parts = []
+    for (const node of nodes) {
+      if (node.k === 'poly') {
+        shapes.push({ k: 'poly', pts: node.pts, fill: `paper:${node.tone}`, stroke: `paper:${node.tone}`, sw: 0.55 })
+      } else if (node.k === 'line') {
+        const stroke =
+          node.kind === 'pleat' ? 'paper:w2' : node.kind === 'spout' ? 'paper:spout' : 'paper:ml'
+        const sw =
+          node.kind === 'pleat' ? 1.3 : node.kind === 'spiral' ? 4.6 : 2.6
+        shapes.push({ k: 'path', d: node.d, fill: 'none', stroke, sw })
+      } else if (node.k === 'drop') {
+        shapes.push({ k: 'circle', cx: node.cx, cy: node.cy, r: node.r, fill: 'paper:spout' })
+      } else if (node.k === 'eyes') {
+        const [[lx, ly], [rx]] = node.at
+        face = {
+          kind: 'dual-arc',
+          style: 'origami',
+          lx,
+          rx,
+          cy: ly,
+          r: node.r,
+          ...(parentPartId ? { parentPart: parentPartId } : {}),
+        }
+      } else if (node.k === 'part') {
+        const sub = convertNodes(node.kids, node.name)
+        const pose = {}
+        for (const st of STATES) {
+          const sp = stateMap[st]?.[node.name]
+          if (!sp) continue
+          const entry = {}
+          if (sp.tx) entry.tx = sp.tx
+          if (sp.ty) entry.ty = sp.ty
+          if (sp.rot) entry.rot = sp.rot
+          if (sp.sx !== undefined) entry.sx = sp.sx
+          if (sp.sy !== undefined) entry.sy = sp.sy
+          if (sp.hide) entry.op = 0
+          if (Object.keys(entry).length > 0) pose[st] = entry
+        }
+        // Organic per-part continuous loop keyed by anatomical role
+        const nm = node.name
+        const isWingL = nm === 'wingL' || nm === 'flipL' || nm === 'flipFL' || nm === 'flipBL'
+        const isWingR = nm === 'wingR' || nm === 'flipR' || nm === 'flipFR'
+        const isHead = nm === 'head' || nm === 'neck'
+        const isTail = nm === 'tail' || nm === 'trunk'
+        const isEar = nm === 'earL' || nm === 'earR'
+        const loop = {}
+        if (isWingL) {
+          loop.idle = { rot: -2.6, freq: 2.6 }
+          loop.working = { rot: 14, freq: 14.5 }
+          loop.needs = { rot: 10, freq: 6.8 }
+          loop.done = { rot: 13, freq: 12.5 }
+        } else if (isWingR) {
+          loop.idle = { rot: 2.6, freq: 2.6 }
+          loop.working = { rot: -14, freq: 14.5 }
+          loop.needs = { rot: -10, freq: 6.8 }
+          loop.done = { rot: -13, freq: 12.5 }
+        } else if (isHead) {
+          loop.idle = { rot: 4.2, freq: 2.1 }
+          loop.working = { rot: 3.0, freq: 7.5 }
+          loop.needs = { rot: 3.5, freq: 5.2 }
+          loop.paused = { rot: 1.4, freq: 2.0 }
+          loop.done = { rot: 4.0, freq: 6.4 }
+        } else if (isTail) {
+          loop.idle = { rot: 4.5, freq: 2.4 }
+          loop.working = { rot: 14, freq: 13.0 }
+          loop.needs = { rot: 9, freq: 7.0 }
+          loop.done = { rot: 15, freq: 11.5 }
+        } else if (isEar) {
+          const sign = nm.endsWith('L') ? -1 : 1
+          loop.idle = { rot: sign * 3.5, freq: 2.8 }
+          loop.working = { rot: sign * 6.5, freq: 9.0 }
+          loop.needs = { rot: sign * 8.0, freq: 6.5 }
+          loop.done = { rot: sign * 7.0, freq: 9.5 }
+        } else if (nm === 'spout') {
+          loop.working = { scaleY: 0.14, freq: 10.0 }
+          loop.needs = { scaleY: 0.16, freq: 8.0 }
+          loop.done = { scaleY: 0.15, freq: 9.0 }
+        } else {
+          loop.working = { rot: 7, freq: 10.0 }
+          loop.done = { rot: 8, freq: 10.0 }
+        }
+        parts.push({
+          id: node.name,
+          o: node.o,
+          lag: 0.08,
+          shapes: sub.shapes,
+          ...(Object.keys(pose).length > 0 ? { pose } : {}),
+          ...(Object.keys(loop).length > 0 ? { loop } : {}),
+          ...(sub.parts.length > 0 ? { parts: sub.parts } : {}),
+        })
+      }
+    }
+    return { shapes, parts }
+  }
+
+  const root = convertNodes(animal.nodes, null)
+  const bodyPose = {
+    paused: { ty: 2.6, rot: 2.2, sy: 0.955, sx: 1.024, desat: 0.56 },
+  }
+  for (const st of STATES) {
+    const bp = stateMap[st]?.body
+    if (!bp) continue
+    bodyPose[st] = {
+      ...(bodyPose[st] ?? {}),
+      ...(bp.tx ? { tx: bp.tx } : {}),
+      ...(bp.ty ? { ty: bp.ty } : {}),
+      ...(bp.rot ? { rot: bp.rot } : {}),
+    }
+  }
+  const bodyLoop = {
+    idle: { bobY: 1.1, rot: 1.5, scaleY: -0.014, freq: 2.6 },
+    working: { bobY: 1.4, rot: 2.2, scaleY: 0.02, freq: 7.8 },
+    needs: { hop: 3.4, rot: 2.0, scaleY: 0.04, freq: 6.4 },
+    paused: { bobY: 0.8, scaleY: 0.014, freq: 2.0 },
+    done: { hop: 4.2, rot: 4.2, scaleY: 0.055, freq: 6.4 },
+  }
+
+  // World-space origami accents positioned cleanly in the upper-right of the animal's viewBox
+  const ax = r2(x0 + v * 0.85)
+  const ay = r2(y0 + v * 0.16)
+  const accents = {
+    working: [
+      {
+        o: [ax, ay],
+        anim: 'bob',
+        speed: 7.2,
+        amp: 2.0,
+        shapes: [{ k: 'poly', pts: `${ax},${ay - 4.2} ${ax + 4.2},${ay} ${ax},${ay + 4.2} ${ax - 4.2},${ay}`, fill: 'paper:m' }],
+      },
+      {
+        o: [r2(ax + 7.5), r2(ay + 5.5)],
+        anim: 'bob',
+        delay: 0.08,
+        speed: 7.2,
+        amp: 2.0,
+        shapes: [{ k: 'poly', pts: `${r2(ax + 7.5)},${r2(ay + 2.7)} ${r2(ax + 10.3)},${r2(ay + 5.5)} ${r2(ax + 7.5)},${r2(ay + 8.3)} ${r2(ax + 4.7)},${r2(ay + 5.5)}`, fill: 'paper:m', op: 0.62 }],
+      },
+      {
+        o: [r2(ax - 8.5), r2(ay + 3.4)],
+        anim: 'bob',
+        delay: 0.16,
+        speed: 7.2,
+        amp: 1.8,
+        shapes: [{ k: 'poly', pts: `${r2(ax - 8.5)},${r2(ay + 0.8)} ${r2(ax - 5.9)},${r2(ay + 3.4)} ${r2(ax - 8.5)},${r2(ay + 6.0)} ${r2(ax - 11.1)},${r2(ay + 3.4)}`, fill: 'paper:m', op: 0.48 }],
+      },
+    ],
+    needs: [
+      {
+        o: [r2(ax + 1), r2(ay - 1)],
+        anim: 'pulse',
+        speed: 8.2,
+        amp: 2.2,
+        shapes: [
+          { k: 'poly', pts: `${r2(ax + 1)},${r2(ay - 9)} ${r2(ax + 9)},${r2(ay - 1)} ${r2(ax + 1)},${r2(ay + 7)} ${r2(ax - 7)},${r2(ay - 1)}`, fill: '#fa5615', stroke: '#ffffff', sw: 1.8 },
+          { k: 'circle', cx: r2(ax + 1), cy: r2(ay - 1), r: 2.0, fill: '#ffffff' },
+        ],
+      },
+    ],
+    paused: [
+      {
+        o: [r2(ax - 4), r2(ay + 2)],
+        anim: 'drift',
+        speed: 5.8,
+        amp: 2.4,
+        shapes: [
+          { k: 'path', d: `M${r2(ax - 8)} ${r2(ay - 1)} L${r2(ax - 1)} ${r2(ay - 1)} L${r2(ax - 8)} ${r2(ay + 6)} L${r2(ax - 1)} ${r2(ay + 6)}`, fill: 'none', stroke: '#ffffff', sw: 4.2, op: 0.86 },
+          { k: 'path', d: `M${r2(ax - 8)} ${r2(ay - 1)} L${r2(ax - 1)} ${r2(ay - 1)} L${r2(ax - 8)} ${r2(ay + 6)} L${r2(ax - 1)} ${r2(ay + 6)}`, fill: 'none', stroke: '#5d6e84', sw: 2.1 },
+        ],
+      },
+      {
+        o: [r2(ax + 4), r2(ay - 4)],
+        anim: 'drift',
+        delay: 0.2,
+        speed: 5.8,
+        amp: 2.2,
+        shapes: [
+          { k: 'path', d: `M${r2(ax + 2)} ${r2(ay - 6.5)} L${r2(ax + 7)} ${r2(ay - 6.5)} L${r2(ax + 2)} ${r2(ay - 1.5)} L${r2(ax + 7)} ${r2(ay - 1.5)}`, fill: 'none', stroke: '#5d6e84', sw: 1.65, op: 0.78 },
+        ],
+      },
+    ],
+    done: [
+      {
+        o: [r2(ax + 2.5), r2(ay - 1.5)],
+        anim: 'spin',
+        speed: 4.5,
+        amp: 2.4,
+        shapes: [
+          {
+            k: 'poly',
+            pts: `${r2(ax + 2.5)},${r2(ay - 10.5)} ${r2(ax + 6.4)},${r2(ay - 5.2)} ${r2(ax + 11.5)},${r2(ay - 1.5)} ${r2(ax + 6.4)},${r2(ay + 2.2)} ${r2(ax + 2.5)},${r2(ay + 7.5)} ${r2(ax - 1.4)},${r2(ay + 2.2)} ${r2(ax - 6.5)},${r2(ay - 1.5)} ${r2(ax - 1.4)},${r2(ay - 5.2)}`,
+            fill: '#16a34a',
+            stroke: '#ffffff',
+            sw: 1.8,
+          },
+        ],
+      },
+      {
+        o: [r2(ax - 11), r2(ay - 4)],
+        anim: 'spin',
+        speed: 6.5,
+        amp: 2.6,
+        shapes: [
+          { k: 'poly', pts: `${r2(ax - 11)},${r2(ay - 6.6)} ${r2(ax - 8.4)},${r2(ay - 4)} ${r2(ax - 11)},${r2(ay - 1.4)} ${r2(ax - 13.6)},${r2(ay - 4)}`, fill: '#f5b000' },
+        ],
+      },
+    ],
+  }
+
+  return {
+    v: 1,
+    box: [x0, y0, v, v],
+    shadow: { cx: r2(x0 + v * 0.5), cy: r2(y0 + v * 0.89), rx: 21, ry: 4.2, fill: 'paper:dd', op: 0.13 },
+    body: {
+      o: animal.pose,
+      shapes: root.shapes,
+      pose: bodyPose,
+      loop: bodyLoop,
+    },
+    ...(root.parts.length > 0 ? { parts: root.parts } : {}),
+    ...(face ? { face } : {}),
+    accents,
+  }
+}
+
 const manifest = {
   format: 1,
   id: 'origami',
-  version: '1.0.0',
+  version: '1.1.0',
   name: 'Origami Animals',
-  description: 'Kettu’s signature twelve folded-paper animals as a static 5-state avatar pack.',
+  description: 'Kettu’s signature twelve folded-paper animals with 5 states and declarative motion rigs.',
   locales: {
     'zh-CN': {
       name: '折纸动物',
-      description: 'Kettu 标志性 12 只折纸动物的官方标准 5 状态静态头像包，自动适配全部 8 色板。',
+      description: 'Kettu 标志性 12 只折纸动物官方头像包，内置 5 状态与零脚本声明式骨骼常驻动效，自动适配 8 色板。',
     },
   },
   license: 'MIT',
@@ -791,10 +1029,11 @@ const manifest = {
     mode: 'tinted',
     defaultPalette: a.palette,
     states: Object.fromEntries(STATES.map((s) => [s, `assets/${a.id}-${s}.svg`])),
+    rig: buildOrigamiRig(a),
   })),
 }
 
-writeFileSync(path.join(PACK_DIR, 'avatars.json'), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
+writeFileSync(path.join(PACK_DIR, 'avatars.json'), `${JSON.stringify(manifest)}\n`, 'utf8')
 writeFileSync(
   path.join(PACK_DIR, 'README.md'),
   `# Origami Animals (折纸动物)\n\nKettu’s signature twelve folded-paper animals packaged as the official reference Bot avatar pack.\n\n- **Kind**: Bot avatar pack (\`avatar-pack\`, format 1)\n- **Mode**: \`tinted\` (transparent background; pairs with all 8 Kettu palettes in light & dark themes)\n- **Avatars**: 12 folded-paper animals × 5 static state poses (\`idle\`, \`working\`, \`needs\`, \`paused\`, \`done\`)\n- **License**: MIT\n`,

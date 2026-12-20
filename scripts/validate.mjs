@@ -163,6 +163,39 @@ function validatePackDir(packDir, { requireFolderIdMatch = true } = {}) {
             }
           }
         }
+        if (av.rig !== undefined && av.rig !== null) {
+          const rigBytes = Buffer.byteLength(JSON.stringify(av.rig), 'utf8')
+          if (rigBytes > 28 * 1024) problems.push(`${av.id}.rig exceeds 28 KB (${rigBytes})`)
+          if (av.rig.v !== 1 || !Array.isArray(av.rig.box) || av.rig.box.length !== 4 || !av.rig.body) {
+            problems.push(`${av.id}.rig: invalid v/box/body structure`)
+          }
+          const checkShapes = (shapes) => {
+            for (const s of shapes ?? []) {
+              if (s?.k === 'sprite') {
+                const found = files.find((f) => f.rel === s.asset)
+                if (!found) problems.push(`${av.id}.rig: missing sprite asset ${s.asset}`)
+                else if (s.asset.endsWith('.png') || s.asset.endsWith('.webp')) {
+                  const info = inspectBitmap(readFileSync(found.abs))
+                  if (!info || info.width !== info.height || info.width < MIN_DIM || info.width > MAX_DIM) {
+                    problems.push(`${s.asset}: invalid square bitmap dimensions for rig sprite`)
+                  }
+                }
+              }
+            }
+          }
+          const checkParts = (parts) => {
+            for (const p of parts ?? []) {
+              checkShapes(p.shapes)
+              checkParts(p.parts)
+            }
+          }
+          checkShapes(av.rig.backdrop)
+          checkShapes(av.rig.body?.shapes)
+          checkParts(av.rig.parts)
+          for (const list of Object.values(av.rig.accents ?? {})) {
+            for (const a of list ?? []) checkShapes(a.shapes)
+          }
+        }
       }
     }
   }

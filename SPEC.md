@@ -6,10 +6,11 @@ This document defines the official specification for **Kettu Bot Avatar Packs** 
 
 ## 1. Design Philosophy
 
-- **Pure static, zero runtime code**: Avatar packs contain only `avatars.json`, optional docs (`README.md`, `LICENSE`), and static images (`.svg`, `.webp`, `.png`). No JavaScript, CSS animations, SMIL (`<animate>`), Lottie, or remote URLs are allowed.
-- **State-driven stationary switching**: Persistent surfaces such as the sidebar Bot list stay visually calm and stationary instead of running endless loops. Kettu switches the displayed static image automatically based on the Bot's live state (`idle`, `working`, `needs`, `paused`, `done`). Well-crafted static state variants make every Bot's status readable at a glance even without animation.
-- **Cross-surface parity**: Because packs are pure static assets, Desktop, Web, iOS, Android, and HarmonyOS render every pack identically at zero idle power cost.
-- **Multi-pack stacking & safe removal**: Users can install multiple packs at once and mix characters across Bots. When a character is applied to a Bot, Kettu copies the character's 1–5 state images into the Bot's own directory so removing a pack never breaks existing Bots.
+- **Zero-script, Tier 1 safe**: Avatar packs contain only `avatars.json`, optional docs (`README.md`, `LICENSE`), and static image assets (`.svg`, `.webp`, `.png`). No JavaScript, SMIL (`<animate>`), or remote URLs are allowed.
+- **Two-tier progressive resident motion**: Kettu animates Bot avatars continuously at **32 px and above** (including sidebar Bot rows, Bot headers, and cards), while keeping **24 px and below** stationary and automatically pausing on window blur, page hidden, offscreen scroll, or reduced motion:
+  1. **Static 5-state tier (zero friction)**: Ship 1–5 static state images (`idle`, `working`, `needs`, `paused`, `done`). Kettu automatically wraps them in smooth client-side spring breathing, active pulse, hop, and state-transition motion.
+  2. **Declarative `rig` tier (optional, zero script)**: Add a pure-JSON `rig` field per character in `avatars.json` (plus optional transparent PNG/WebP/SVG sprite layers in `assets/`) to enable 60fps articulated bone, morphing eye/mouth, visor, and spring-prop motion while keeping static `states` as seamless fallbacks for older clients and tiny `≤ 24 px` badges.
+- **Multi-pack stacking & safe removal**: Users can install multiple packs at once and mix characters across Bots. When a character is applied to a Bot, Kettu copies the character's 1–5 state images (plus a self-contained `avatar-rig.json` and any referenced sprite layers) into the Bot's own directory so removing a pack never breaks existing Bots.
 
 ## 2. Package Directory Structure
 
@@ -84,6 +85,7 @@ Only top-level `avatars.json`, optional `README.md`, `LICENSE` / `LICENSE.txt`, 
 | `mode` | Yes | `"tinted"` or `"fullBleed"` (see Section 5). |
 | `defaultPalette` | Optional | Only for `"tinted"` mode. One of: `fox`, `slate`, `sage`, `indigo`, `amber`, `rose`, `cyan`, `plum`. |
 | `states` | Yes | Object mapping state names to relative paths under `assets/`. `idle` is **required**; `working`, `needs`, `paused`, and `done` are optional. |
+| `rig` | Optional | Pure-JSON zero-script declarative motion rig (`v: 1`, ≤ 28 KB per character) describing articulated `body` / `parts` pivots, continuous morphing `face` (`pill-morph`, `felt-morph`, `dual-arc`, `pixel-face`), and spring-popping `accents`. Any `sprite` shapes reference validated square PNG/WebP/SVG files under `assets/`. |
 
 ## 4. The 5 Bot States & Visual Guidelines
 

@@ -6,10 +6,11 @@
 
 ## 1. 设计理念
 
-- **纯静态、零代码**：包内只允许清单文件 `avatars.json`、可选说明文档（`README.md`、`LICENSE`）以及静态图片（`.svg`、`.webp`、`.png`）。禁止任何 JavaScript、CSS 动画、SMIL（`<animate>`）、Lottie 或外网资源引用。
-- **常驻静止，按状态切图**：在侧边栏 Bot 列表等常驻界面中，头像保持视觉克制、不跑循环动画，而是由 Kettu **按 Bot 的实时状态（`idle`、`working`、`needs`、`paused`、`done`）自动切换对应状态的静态差分图**。做好 5 状态静态姿态/表情差分后，即便静止不动，用户也能一眼分辨 Bot 是在干活、等你审批还是已暂停。
-- **全端渲染零差异**：纯静态图片保证桌面端、Web、iOS、Android 和 HarmonyOS 五端视觉 100% 一致且零额外功耗。
-- **多包叠加与卸载安全**：用户可同时安装多套头像包并在不同 Bot 间自由混选；选中角色时 Kettu 会将该角色的 1–5 张状态图落盘复制到 Bot 自身目录，日后卸载头像包或跨机迁移 Bot 均不会裂图。
+- **零脚本、Tier 1 安全边界**：包内只允许清单文件 `avatars.json`、可选说明文档（`README.md`、`LICENSE`）以及静态图片（`.svg`、`.webp`、`.png`）。禁止任何 JavaScript、SMIL（`<animate>`）或外网资源引用。
+- **双层渐进常驻动效**：Kettu 对 **32 px 及以上**的 Bot 头像（含侧边栏 Bot 行、Bot 资料头与卡片）开启流畅常驻动效，**24 px 及以下**保持静止，并在窗口失焦、页面隐藏、滚出视口或开启「减弱动态效果」时自动暂停：
+  1. **静态 5 态层（零门槛）**：只需绘制 1–5 张状态静态图（`idle`、`working`、`needs`、`paused`、`done`），Kettu 客户端自动为其叠加柔和的弹性呼吸、工作律动、待处理轻跳与平滑状态过渡。
+  2. **声明式骨骼层（`rig`，可选精品动效）**：在保持 `format: 1` 与静态 `states` 兜底的前提下，角色条目可附带零脚本纯 JSON `rig` 字段（及可选 `assets/` 透明图层贴图），实现 60fps 关节摆动、五官连续形变与弹簧角标动画；旧客户端与未升级移动端自动忽略 `rig` 回退静态图，零报错、零裂图。
+- **多包叠加与卸载安全**：用户可同时安装多套头像包并在不同 Bot 间自由混选；选中角色时 Kettu 会将该角色的 1–5 张状态图（以及自包含的 `avatar-rig.json` 与透明图层副本）落盘复制到 Bot 自身目录，日后卸载头像包或跨机迁移 Bot 均不会裂图。
 
 ## 2. 目录结构
 
@@ -84,6 +85,7 @@ my-avatar-pack/
 | `mode` | 必填 | `"tinted"`（透明套色）或 `"fullBleed"`（全画幅），详见第 5 节。 |
 | `defaultPalette` | 可选 | 仅用于 `"tinted"` 模式，可选：`fox`、`slate`、`sage`、`indigo`、`amber`、`rose`、`cyan`、`plum`。 |
 | `states` | 必填 | 5 状态图片相对路径映射（必须位于 `assets/` 内）。`idle` **必填**，其余 4 态可选。 |
+| `rig` | 可选 | 零脚本纯 JSON 声明式骨骼动效描述（`v: 1`，单角色 ≤ 28 KB），支持关节 `body`/`parts`、连续形变五官 `face`（`pill-morph`/`felt-morph`/`dual-arc`/`pixel-face`）与弹簧 `accents`；引用的 `sprite` 贴图须为 `assets/` 内的合法方形 PNG/WebP/SVG。 |
 
 ## 4. 5 状态差分语义与视觉设计指南
 

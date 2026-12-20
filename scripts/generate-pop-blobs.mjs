@@ -154,7 +154,7 @@ function shapePath(shapeId, cx, cy, scale = 42) {
       cx,
       cy + scale * 0.04,
       scale * 1.04,
-      72,
+      44,
     )
   }
 
@@ -172,7 +172,7 @@ function shapePath(shapeId, cx, cy, scale = 42) {
       cx,
       cy - scale * 0.03,
       scale * 1.04,
-      88,
+      52,
     )
   }
 
@@ -219,7 +219,7 @@ function shapePath(shapeId, cx, cy, scale = 42) {
   }
 
   if (shapeId === 'pebble') {
-    return polarPath(56, cx, cy, scale * 1.0, scale * 0.96, (a) => {
+    return polarPath(36, cx, cy, scale * 1.0, scale * 0.96, (a) => {
       return 0.96 + 0.085 * Math.cos(2 * a + 0.45) + 0.045 * Math.cos(3 * a + 2.05)
     })
   }
@@ -493,16 +493,139 @@ for (const char of CHARACTERS) {
   }
 }
 
+function buildPopRig(char) {
+  const [nx, ny] = char.notifyPos ?? [99, 30]
+  const bodyShape =
+    char.id === 'ghost' || char.id === 'jellyfish'
+      ? {
+          k: 'wave',
+          kind: char.id === 'ghost' ? 'ghost' : 'jelly',
+          cx: 64,
+          cy: 64,
+          scale: 43,
+          fill: char.color,
+        }
+      : { k: 'path', d: shapePath(char.id, 64, 64, 43), fill: char.color }
+
+  return {
+    v: 1,
+    box: [0, 0, 128, 128],
+    bg: char.bg,
+    shadow: { cx: 64, cy: 112, rx: 30, ry: 6, fill: char.color, op: 0.13 },
+    body: {
+      o: [64, 78],
+      shapes: [bodyShape],
+      pose: {
+        working: { tx: -4.2, ty: 5.2, sx: 0.94, sy: 0.94, rot: -3.0 },
+        needs: { ty: -1.0, sx: 1.01, sy: 1.02 },
+        paused: { ty: 5.5, sx: 1.06, sy: 0.91, desat: 0.28 },
+        done: { ty: -1.0, rot: -5.2 },
+      },
+      loop: {
+        idle: { bobY: 2.2, rot: 2.0, scaleY: -0.022, freq: 2.6 },
+        working: { bobY: 1.8, rot: 2.2, scaleY: 0.025, freq: 6.4 },
+        needs: { hop: 4.2, rot: 2.5, scaleY: 0.055, freq: 5.8 },
+        paused: { bobY: 0.9, scaleY: 0.018, freq: 2.2 },
+        done: { hop: 6.2, rot: 4.5, scaleY: 0.07, freq: 6.2 },
+      },
+    },
+    face: {
+      kind: 'pill-morph',
+      fill: '#FFFFFF',
+      ex: 64 + char.eyeOffsetX,
+      ey: 64 + char.eyeOffsetY,
+      sp: char.eyeSpread,
+      ...(char.eyeScale ? { eyeScale: char.eyeScale } : {}),
+      idleTilt: char.idleTilt,
+    },
+    accents: {
+      working: [
+        {
+          o: [79, 21],
+          anim: 'bob',
+          delay: 0,
+          speed: 7.8,
+          amp: 2.8,
+          shapes: [
+            { k: 'circle', cx: 79, cy: 21, r: 6.8, fill: char.bg },
+            { k: 'circle', cx: 79, cy: 21, r: 4.5, fill: char.color, op: 0.54 },
+          ],
+        },
+        {
+          o: [96, 18],
+          anim: 'bob',
+          delay: 0.06,
+          speed: 7.8,
+          amp: 3.2,
+          shapes: [
+            { k: 'circle', cx: 96, cy: 18, r: 8.4, fill: char.bg },
+            { k: 'circle', cx: 96, cy: 18, r: 6.0, fill: char.color },
+          ],
+        },
+        {
+          o: [112, 22],
+          anim: 'bob',
+          delay: 0.12,
+          speed: 7.8,
+          amp: 2.5,
+          shapes: [
+            { k: 'circle', cx: 112, cy: 22, r: 6.2, fill: char.bg },
+            { k: 'circle', cx: 112, cy: 22, r: 4.1, fill: char.color, op: 0.46 },
+          ],
+        },
+      ],
+      needs: [
+        {
+          o: [nx, ny],
+          anim: 'pulse',
+          speed: 8.2,
+          amp: 2.2,
+          shapes: [
+            { k: 'circle', cx: nx, cy: ny, r: 13.4, fill: char.bg },
+            { k: 'circle', cx: nx, cy: ny, r: 8.8, fill: char.notifyColor },
+          ],
+        },
+      ],
+      done: [
+        {
+          o: [106, 22],
+          anim: 'burst',
+          delay: 0,
+          speed: 9.5,
+          amp: 2.5,
+          shapes: [{ k: 'circle', cx: 106, cy: 22, r: 4.6, fill: char.color, op: 0.86 }],
+        },
+        {
+          o: [114, 34],
+          anim: 'burst',
+          delay: 0.05,
+          speed: 9.5,
+          amp: 2.0,
+          shapes: [{ k: 'circle', cx: 114, cy: 34, r: 3.0, fill: char.color, op: 0.54 }],
+        },
+        {
+          o: [20, 105],
+          anim: 'burst',
+          delay: 0.09,
+          speed: 9.5,
+          amp: 1.5,
+          shapes: [{ k: 'circle', cx: 20, cy: 105, r: 3.4, fill: char.color, op: 0.48 }],
+        },
+      ],
+    },
+  }
+}
+
 const manifest = {
   format: 1,
   id: 'pop-blobs',
-  version: '1.0.0',
+  version: '1.1.0',
   name: 'Pop Blobs',
-  description: 'Bold minimalist geometric shapes with cutout eyes and crisp 5-state expressions.',
+  description: 'Bold minimalist geometric shapes with continuous morphing cutout eyes and 5-state motion rigs.',
   locales: {
     'zh-CN': {
       name: '几何萌团',
-      description: '极简高饱和几何萌物，标志性镂空白眼配 5 状态差分表情，大小尺寸都一眼可辨。',
+      description: '极简高饱和几何萌物，标志性镂空白眼支持连续形变与 5 状态骨骼常驻动效。',
     },
   },
   license: 'MIT',
@@ -511,10 +634,11 @@ const manifest = {
     name: { en: c.en, 'zh-CN': c.zh },
     mode: 'fullBleed',
     states: Object.fromEntries(STATES.map((s) => [s, `assets/${c.id}-${s}.svg`])),
+    rig: buildPopRig(c),
   })),
 }
 
-writeFileSync(path.join(PACK_DIR, 'avatars.json'), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
+writeFileSync(path.join(PACK_DIR, 'avatars.json'), `${JSON.stringify(manifest)}\n`, 'utf8')
 writeFileSync(
   path.join(PACK_DIR, 'README.md'),
   `# Pop Blobs (几何萌团)\n\nBold minimalist geometric Bot avatars with cutout eyes and 5-state expressions.\n\n- **Kind**: Bot avatar pack (\`avatar-pack\`, format 1)\n- **Mode**: \`fullBleed\`\n- **Avatars**: 12 geometric characters × 5 states (\`idle\`, \`working\`, \`needs\`, \`paused\`, \`done\`)\n- **License**: MIT\n`,

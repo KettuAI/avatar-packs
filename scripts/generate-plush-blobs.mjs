@@ -328,6 +328,46 @@ function blendPixel(buf, w, h, x, y, r, g, b, a) {
   buf[idx + 3] = 255
 }
 
+// Straight-alpha Porter-Duff compositing for transparent rig body & fuzzy pom-pom layers
+function blendPixelAlpha(buf, w, h, x, y, r, g, b, sa) {
+  if (x < 0 || x >= w || y < 0 || y >= h || sa <= 0.001) return
+  const idx = (y * w + x) * 4
+  const da = buf[idx + 3] / 255
+  const oa = sa + da * (1 - sa)
+  if (oa <= 0.0001) return
+  buf[idx] = (r * sa + buf[idx] * da * (1 - sa)) / oa
+  buf[idx + 1] = (g * sa + buf[idx + 1] * da * (1 - sa)) / oa
+  buf[idx + 2] = (b * sa + buf[idx + 2] * da * (1 - sa)) / oa
+  buf[idx + 3] = oa * 255
+}
+
+function drawHairStrandAlpha(buf, w, h, x0, y0, x1, y1, cx, cy, r, g, b, baseAlpha, widthPx) {
+  const dist = Math.hypot(x1 - x0, y1 - y0)
+  const steps = Math.max(4, Math.ceil(dist * 1.45))
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps
+    const it = 1 - t
+    const px = it * it * x0 + 2 * it * t * cx + t * t * x1
+    const py = it * it * y0 + 2 * it * t * cy + t * t * y1
+    const taper = Math.sin(t * Math.PI) * 0.72 + (1 - t) * 0.28
+    const rad = Math.max(0.55, widthPx * (0.45 + 0.55 * taper))
+    const alpha = baseAlpha * (0.35 + 0.65 * taper)
+    const minX = Math.floor(px - rad - 0.5)
+    const maxX = Math.ceil(px + rad + 0.5)
+    const minY = Math.floor(py - rad - 0.5)
+    const maxY = Math.ceil(py + rad + 0.5)
+    for (let yy = minY; yy <= maxY; yy++) {
+      for (let xx = minX; xx <= maxX; xx++) {
+        const d = Math.hypot(xx + 0.5 - px, yy + 0.5 - py)
+        if (d < rad + 0.6) {
+          const cov = clamp((rad + 0.6 - d) / 1.1, 0, 1)
+          blendPixelAlpha(buf, w, h, xx, yy, r, g, b, alpha * cov)
+        }
+      }
+    }
+  }
+}
+
 /** Draws a soft tapered curved fur hair strand onto float/byte RGBA buffer. */
 function drawHairStrand(buf, w, h, x0, y0, x1, y1, cx, cy, r, g, b, baseAlpha, widthPx) {
   const dist = Math.hypot(x1 - x0, y1 - y0)
@@ -768,6 +808,276 @@ function renderPlushCharacterState(char, state, charIndex) {
   return out
 }
 
+/** Renders a transparent eyeless 512x512 fuzzy plush body layer for declarative 60fps rig motion. */
+function renderTransparentPlushBody(char, charIndex) {
+  const buf = new Float32Array(SIZE * SIZE * 4)
+  const baseHsl = rgbToHsl(...hexToRgb(char.color))
+  const seed = 1009 + charIndex * 7919
+  const cx = 256
+  const cy = 256
+  const scale = 43.0 * 4
+
+  const sdfGrid = new Float32Array(SIZE * SIZE)
+  const gxGrid = new Float32Array(SIZE * SIZE)
+  const gyGrid = new Float32Array(SIZE * SIZE)
+  for (let y = 0; y < SIZE; y++) {
+    for (let x = 0; x < SIZE; x++) {
+      sdfGrid[y * SIZE + x] = shapeSdf(char.id, (x + 0.5 - cx) / scale, (y + 0.5 - cy) / scale) * scale
+    }
+  }
+  for (let y = 1; y < SIZE - 1; y++) {
+    for (let x = 1; x < SIZE - 1; x++) {
+      const i = y * SIZE + x
+      const gx = (sdfGrid[i + 1] - sdfGrid[i - 1]) * 0.5
+      const gy = (sdfGrid[i + SIZE] - sdfGrid[i - SIZE]) * 0.5
+      const len = Math.hypot(gx, gy) || 1
+      gxGrid[i] = gx / len
+      gyGrid[i] = gy / len
+    }
+  }
+
+  const bevelPx = scale * 0.65
+  const surfaceNormalAt = (x, y, idx) => {
+    const d = sdfGrid[idx]
+    const depth = clamp(-d / bevelPx, 0, 1)
+    const domeX = clamp((x - cx) / (scale * 1.15), -0.92, 0.92)
+    const domeY = clamp((y - cy) / (scale * 1.15), -0.92, 0.92)
+    const edgeW = Math.pow(1 - depth, 1.65)
+    const rawNx = domeX * (1 - edgeW) + gxGrid[idx] * 0.92 * edgeW
+    const rawNy = domeY * (1 - edgeW) + gyGrid[idx] * 0.92 * edgeW
+    const mag2 = rawNx * rawNx + rawNy * rawNy
+    const clampedScale = mag2 > 0.88 ? Math.sqrt(0.88 / mag2) : 1
+    const nx = rawNx * clampedScale
+    const ny = rawNy * clampedScale
+    const nz = Math.sqrt(Math.max(0.08, 1 - (nx * nx + ny * ny)))
+    return { nx, ny, nz, depth }
+  }
+
+  for (let y = 0; y < SIZE; y++) {
+    for (let x = 0; x < SIZE; x++) {
+      const i = y * SIZE + x
+      const d = sdfGrid[i]
+      if (d < 4) {
+        const edgeNoise = (fbm(x * 0.11, y * 0.11, seed + 5) - 0.5) * 5
+        const alpha = clamp((2.2 - d + edgeNoise * 0.45) / 5.0, 0, 1)
+        if (alpha <= 0.002) continue
+        const { nx, ny, nz, depth } = surfaceNormalAt(x, y, i)
+        const grain =
+          fbm(x * 0.14, y * 0.14, seed + 13) * 0.65 + noise2(x * 0.45, y * 0.45, seed + 29) * 0.35
+        const [r, g, b] = plushShade(baseHsl, nx, ny, nz, depth, grain)
+        blendPixelAlpha(buf, SIZE, SIZE, x, y, r, g, b, alpha)
+      }
+    }
+  }
+
+  const rng = mulberry32(seed + 4242)
+  const sampleFurColor = (x, y, jitterL, jitterH) => {
+    const ix = clamp(Math.round(x), 1, SIZE - 2)
+    const iy = clamp(Math.round(y), 1, SIZE - 2)
+    const idx = iy * SIZE + ix
+    const { nx, ny, nz, depth } = surfaceNormalAt(ix, iy, idx)
+    const [r, g, b] = plushShade(
+      [baseHsl[0] + jitterH, baseHsl[1], clamp(baseHsl[2] + jitterL, 0.06, 0.92)],
+      nx,
+      ny,
+      nz,
+      depth,
+      0.5,
+    )
+    return { r, g, b }
+  }
+
+  let placed = 0
+  let guard = 0
+  while (placed < 10500 && guard < 150000) {
+    guard++
+    const x = 44 + rng() * (SIZE - 88)
+    const y = 44 + rng() * (SIZE - 88)
+    const ix = clamp(Math.round(x), 1, SIZE - 2)
+    const iy = clamp(Math.round(y), 1, SIZE - 2)
+    const d = sdfGrid[iy * SIZE + ix]
+    if (d < -22 || d > 3.5) continue
+    placed++
+    const baseAng = Math.atan2(gyGrid[iy * SIZE + ix], gxGrid[iy * SIZE + ix])
+    const ang = baseAng + (fbm(x * 0.028, y * 0.028, seed + 77) - 0.5) * 0.72 + (rng() - 0.5) * 0.52
+    const len = 6.5 + rng() * 10.5
+    const ex = x + Math.cos(ang) * len
+    const ey = y + Math.sin(ang) * len
+    const bend = (rng() - 0.5) * 3.2
+    const mx = (x + ex) * 0.5 - Math.sin(ang) * bend
+    const my = (y + ey) * 0.5 + Math.cos(ang) * bend
+    const { r, g, b } = sampleFurColor(x, y, (rng() - 0.48) * 0.13 + (d > -6 ? 0.04 : 0), (rng() - 0.5) * 0.016)
+    drawHairStrandAlpha(buf, SIZE, SIZE, x, y, ex, ey, mx, my, r, g, b, 0.42 + rng() * 0.28, 0.82 + rng() * 0.65)
+  }
+
+  placed = 0
+  guard = 0
+  while (placed < 32000 && guard < 180000) {
+    guard++
+    const x = 50 + rng() * (SIZE - 100)
+    const y = 50 + rng() * (SIZE - 100)
+    const ix = clamp(Math.round(x), 1, SIZE - 2)
+    const iy = clamp(Math.round(y), 1, SIZE - 2)
+    const d = sdfGrid[iy * SIZE + ix]
+    if (d > -1.5) continue
+    placed++
+    const radAng = Math.atan2(y - cy + scale * 0.15, x - cx)
+    const normAng = Math.atan2(gyGrid[iy * SIZE + ix], gxGrid[iy * SIZE + ix])
+    const edgeMix = clamp((d + 36) / 36, 0, 1)
+    const dx = Math.cos(radAng) * (1 - edgeMix) + Math.cos(normAng) * edgeMix
+    const dy = Math.sin(radAng) * (1 - edgeMix) + Math.sin(normAng) * edgeMix
+    const ang = Math.atan2(dy, dx) + (fbm(x * 0.024, y * 0.024, seed + 131) - 0.5) * 0.95 + (rng() - 0.5) * 0.44
+    const len = 5.5 + rng() * 7.5
+    const ex = x + Math.cos(ang) * len
+    const ey = y + Math.sin(ang) * len
+    const bend = (rng() - 0.5) * 2.4
+    const mx = (x + ex) * 0.5 - Math.sin(ang) * bend
+    const my = (y + ey) * 0.5 + Math.cos(ang) * bend
+    const jitterL = rng() > 0.5 ? 0.02 + rng() * 0.095 : -(0.03 + rng() * 0.095)
+    const { r, g, b } = sampleFurColor(x, y, jitterL, (rng() - 0.5) * 0.014)
+    drawHairStrandAlpha(buf, SIZE, SIZE, x, y, ex, ey, mx, my, r, g, b, 0.28 + rng() * 0.22, 0.78 + rng() * 0.62)
+  }
+
+  placed = 0
+  guard = 0
+  while (placed < 5000 && guard < 90000) {
+    guard++
+    const x = 44 + rng() * (SIZE - 88)
+    const y = 44 + rng() * (SIZE - 88)
+    const ix = clamp(Math.round(x), 1, SIZE - 2)
+    const iy = clamp(Math.round(y), 1, SIZE - 2)
+    const d = sdfGrid[iy * SIZE + ix]
+    if (d < -8 || d > 4.5) continue
+    placed++
+    const ang = Math.atan2(gyGrid[iy * SIZE + ix], gxGrid[iy * SIZE + ix]) + (rng() - 0.5) * 0.68
+    const len = 6 + rng() * 11
+    const ex = x + Math.cos(ang) * len
+    const ey = y + Math.sin(ang) * len
+    const mx = (x + ex) * 0.5 + (rng() - 0.5) * 2.5
+    const my = (y + ey) * 0.5 + (rng() - 0.5) * 2.5
+    const { r, g, b } = sampleFurColor(x, y, 0.06 + rng() * 0.1, (rng() - 0.5) * 0.014)
+    drawHairStrandAlpha(buf, SIZE, SIZE, x, y, ex, ey, mx, my, r, g, b, 0.3 + rng() * 0.22, 0.6 + rng() * 0.42)
+  }
+
+  const out = new Uint8Array(SIZE * SIZE * 4)
+  for (let i = 0; i < buf.length; i++) out[i] = clamp(Math.round(buf[i]), 0, 255)
+  return out
+}
+
+/** Renders a standalone 128x128 transparent fuzzy plush pom-pom sprite. */
+function renderTransparentPomPom(hexColor, seed) {
+  const S = 128
+  const cx = 64
+  const cy = 64
+  const radius = 36
+  const buf = new Float32Array(S * S * 4)
+  const rng = mulberry32(seed)
+  const baseHsl = rgbToHsl(...hexToRgb(hexColor))
+
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const dx = (x - cx) / radius
+      const dy = (y - cy) / radius
+      const r2 = dx * dx + dy * dy
+      if (r2 < 1.05) {
+        const rr = Math.sqrt(r2)
+        const alpha = clamp((1.05 - rr) / 0.18, 0, 1)
+        const nz = Math.sqrt(Math.max(0.02, 1 - Math.min(r2, 0.99)))
+        const grain = fbm(x * 0.14, y * 0.14, seed)
+        const [r, g, b] = plushShade(baseHsl, dx * 0.85, dy * 0.85, nz, 1 - rr, grain)
+        blendPixelAlpha(buf, S, S, x, y, r, g, b, alpha)
+      }
+    }
+  }
+  const count = Math.round(radius * 32)
+  for (let i = 0; i < count; i++) {
+    const ang = rng() * Math.PI * 2
+    const radFrac = Math.pow(rng(), 0.55)
+    const sx = cx + Math.cos(ang) * radius * radFrac * 0.96
+    const sy = cy + Math.sin(ang) * radius * radFrac * 0.96
+    const dir = ang + (rng() - 0.5) * 0.9
+    const len = radius * (0.22 + rng() * 0.28)
+    const ex = sx + Math.cos(dir) * len
+    const ey = sy + Math.sin(dir) * len
+    const mx = (sx + ex) * 0.5 + (rng() - 0.5) * 2
+    const my = (sy + ey) * 0.5 + (rng() - 0.5) * 2
+    const nx = (sx - cx) / radius
+    const ny = (sy - cy) / radius
+    const nz = Math.sqrt(Math.max(0.08, 1 - Math.min(nx * nx + ny * ny, 0.96)))
+    const [r, g, b] = plushShade(baseHsl, nx * 0.85, ny * 0.85, nz, 0.4, rng())
+    drawHairStrandAlpha(buf, S, S, sx, sy, ex, ey, mx, my, r, g, b, 0.65, 1.4)
+  }
+  const out = new Uint8Array(S * S * 4)
+  for (let i = 0; i < buf.length; i++) out[i] = clamp(Math.round(buf[i]), 0, 255)
+  return out
+}
+
+function pomAssetName(hex) {
+  return `assets/pom-${hex.slice(1).toLowerCase()}.webp`
+}
+
+function pomSprite(hex, cx, cy, rad) {
+  const sz = Math.round(rad * 3.55 * 100) / 100
+  return {
+    k: 'sprite',
+    asset: pomAssetName(hex),
+    x: Math.round((cx - sz * 0.5) * 100) / 100,
+    y: Math.round((cy - sz * 0.5) * 100) / 100,
+    w: sz,
+    h: sz,
+  }
+}
+
+function buildPlushRig(char) {
+  const [nx, ny] = char.notifyPos ?? [99, 30]
+  return {
+    v: 1,
+    box: [0, 0, 128, 128],
+    bg: { radial: ['#FFFFFF', char.bg] },
+    shadow: { cx: 65, cy: 110, rx: 35, ry: 7, fill: char.color, op: 0.16 },
+    body: {
+      o: [64, 64],
+      shapes: [{ k: 'sprite', asset: `assets/${char.id}-body.webp`, x: 0, y: 0, w: 128, h: 128 }],
+      pose: {
+        working: { tx: -4.0, ty: 5.2, sx: 0.945, sy: 0.945, rot: -2.5 },
+        needs: { ty: -1.2, sx: 1.01, sy: 1.02 },
+        paused: { ty: 4.6, sx: 1.045, sy: 0.92, desat: 0.34 },
+        done: { ty: -0.8, rot: -5.0 },
+      },
+      loop: {
+        idle: { bobY: 1.4, rot: 1.8, scaleY: -0.02, freq: 2.6 },
+        working: { bobY: 1.5, rot: 2.0, scaleY: 0.024, freq: 6.8 },
+        needs: { hop: 4.0, rot: 2.4, scaleY: 0.05, freq: 5.8 },
+        paused: { bobY: 0.9, scaleY: 0.02, freq: 2.1 },
+        done: { hop: 6.0, rot: 4.2, scaleY: 0.065, freq: 6.2 },
+      },
+    },
+    face: {
+      kind: 'felt-morph',
+      ex: 64 + char.eyeOffsetX,
+      ey: 64 + char.eyeOffsetY,
+      sp: char.eyeSpread,
+      ...(char.eyeScale ? { eyeScale: char.eyeScale } : {}),
+      idleTilt: char.idleTilt,
+    },
+    accents: {
+      working: [
+        { o: [79, 19.5], anim: 'bob', delay: 0, speed: 7.6, amp: 2.6, shapes: [pomSprite(char.dotLight, 79, 19.5, 4.4)] },
+        { o: [95, 17], anim: 'bob', delay: 0.06, speed: 7.6, amp: 3.0, shapes: [pomSprite(char.color, 95, 17, 5.8)] },
+        { o: [110.5, 20.5], anim: 'bob', delay: 0.12, speed: 7.6, amp: 2.4, shapes: [pomSprite(char.dotLight, 110.5, 20.5, 3.9)] },
+      ],
+      needs: [
+        { o: [nx, ny], anim: 'pulse', speed: 8.2, amp: 2.2, shapes: [pomSprite(char.notifyColor, nx, ny, 8.2)] },
+      ],
+      done: [
+        { o: [106, 21.5], anim: 'burst', delay: 0, speed: 9.5, amp: 2.5, shapes: [pomSprite(char.color, 106, 21.5, 4.4)] },
+        { o: [114, 33.5], anim: 'burst', delay: 0.05, speed: 9.5, amp: 2.0, shapes: [pomSprite(char.dotLight, 114, 33.5, 2.9)] },
+        { o: [20, 105], anim: 'burst', delay: 0.1, speed: 9.5, amp: 1.5, shapes: [pomSprite(char.dotLight, 20, 105, 3.2)] },
+      ],
+    },
+  }
+}
+
 const CHARACTERS = [
   {
     id: 'ghost',
@@ -935,13 +1245,14 @@ const CHARACTERS = [
 ]
 
 const onlyArg = process.argv.find((a) => a.startsWith('--only='))?.slice(7)
+const rigOnly = process.argv.includes('--rig-only')
 const selectedChars = onlyArg
   ? CHARACTERS.filter((c) => onlyArg.split(',').includes(c.id))
   : CHARACTERS
 
 const tmpDir = path.join(os.tmpdir(), `kettu-plush-build-${process.pid}`)
 mkdirSync(tmpDir, { recursive: true })
-if (!onlyArg) rmSync(ASSETS_DIR, { recursive: true, force: true })
+if (!onlyArg && !rigOnly) rmSync(ASSETS_DIR, { recursive: true, force: true })
 mkdirSync(ASSETS_DIR, { recursive: true })
 
 try {
@@ -950,31 +1261,60 @@ try {
   for (let idx = 0; idx < selectedChars.length; idx++) {
     const char = selectedChars[idx]
     const charIndex = CHARACTERS.findIndex((c) => c.id === char.id)
-    for (const state of STATES) {
-      const rgba = renderPlushCharacterState(char, state, charIndex)
-      const tmpPng = path.join(tmpDir, `${char.id}-${state}.png`)
-      const outWebp = path.join(ASSETS_DIR, `${char.id}-${state}.webp`)
-      writeFileSync(tmpPng, encodePng(SIZE, SIZE, rgba))
-      // High-quality Lanczos downsample 512 -> 256 WebP
-      execFileSync('cwebp', ['-quiet', '-q', '88', '-m', '6', '-resize', '256', '256', tmpPng, '-o', outWebp])
-      const kb = statSync(outWebp).size / 1024
-      if (kb > maxKb) maxKb = kb
-      totalKb += kb
+    if (!rigOnly) {
+      for (const state of STATES) {
+        const rgba = renderPlushCharacterState(char, state, charIndex)
+        const tmpPng = path.join(tmpDir, `${char.id}-${state}.png`)
+        const outWebp = path.join(ASSETS_DIR, `${char.id}-${state}.webp`)
+        writeFileSync(tmpPng, encodePng(SIZE, SIZE, rgba))
+        // High-quality Lanczos downsample 512 -> 256 WebP
+        execFileSync('cwebp', ['-quiet', '-q', '88', '-m', '6', '-resize', '256', '256', tmpPng, '-o', outWebp])
+        const kb = statSync(outWebp).size / 1024
+        if (kb > maxKb) maxKb = kb
+        totalKb += kb
+      }
     }
+    // Render transparent eyeless 256x256 fuzzy body layer for declarative rig motion
+    const bodyRgba = renderTransparentPlushBody(char, charIndex)
+    const bodyPng = path.join(tmpDir, `${char.id}-body.png`)
+    const bodyWebp = path.join(ASSETS_DIR, `${char.id}-body.webp`)
+    writeFileSync(bodyPng, encodePng(SIZE, SIZE, bodyRgba))
+    execFileSync('cwebp', ['-quiet', '-q', '88', '-alpha_q', '92', '-m', '6', '-resize', '256', '256', bodyPng, '-o', bodyWebp])
+    const bkb = statSync(bodyWebp).size / 1024
+    if (bkb > maxKb) maxKb = bkb
+    totalKb += bkb
     console.log(`Rendered ${char.id} (${idx + 1}/${selectedChars.length})`)
   }
+
+  // Render deduplicated 128x128 transparent fuzzy plush pom-pom sprites
+  const pomColors = new Set()
+  for (const c of selectedChars) {
+    pomColors.add(c.color)
+    pomColors.add(c.dotLight)
+    pomColors.add(c.notifyColor)
+  }
+  let pSeed = 7701
+  for (const hex of pomColors) {
+    const pomRgba = renderTransparentPomPom(hex, pSeed++)
+    const pomPng = path.join(tmpDir, `pom-${hex.slice(1).toLowerCase()}.png`)
+    const pomWebp = path.join(PACK_DIR, pomAssetName(hex))
+    writeFileSync(pomPng, encodePng(128, 128, pomRgba))
+    execFileSync('cwebp', ['-quiet', '-q', '86', '-alpha_q', '90', '-m', '6', pomPng, '-o', pomWebp])
+    totalKb += statSync(pomWebp).size / 1024
+  }
+  console.log(`Rendered ${pomColors.size} shared fuzzy pom-pom sprites`)
 
   if (!onlyArg) {
     const manifest = {
       format: 1,
       id: 'plush-blobs',
-      version: '1.0.0',
+      version: '1.1.0',
       name: 'Plush Blobs',
-      description: 'Tactile fuzzy plush companions with sculpted cream felt eyes and 5-state expressions.',
+      description: 'Tactile fuzzy plush companions with 3D cream felt eyes and continuous motion rigs.',
       locales: {
         'zh-CN': {
           name: '毛绒萌团',
-          description: '软乎乎的毛绒质感几何小伙伴，奶油毛毡双眼配 5 状态差分表情，256 px 精致呈现。',
+          description: '软乎乎的毛绒质感几何小伙伴，奶油毛毡双眼支持 5 状态连续形变与毛绒绒球常驻动效。',
         },
       },
       license: 'MIT',
@@ -983,16 +1323,17 @@ try {
         name: { en: c.en, 'zh-CN': c.zh },
         mode: 'fullBleed',
         states: Object.fromEntries(STATES.map((s) => [s, `assets/${c.id}-${s}.webp`])),
+        rig: buildPlushRig(c),
       })),
     }
-    writeFileSync(path.join(PACK_DIR, 'avatars.json'), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
+    writeFileSync(path.join(PACK_DIR, 'avatars.json'), `${JSON.stringify(manifest)}\n`, 'utf8')
     writeFileSync(
       path.join(PACK_DIR, 'README.md'),
-      `# Plush Blobs (毛绒萌团)\n\nOriginal fuzzy plush geometric Bot avatars with sculpted cream wool-felt eyes and 5-state expressions.\n\n- **Kind**: Bot avatar pack (\`avatar-pack\`, format 1)\n- **Mode**: \`fullBleed\` (256×256 WebP)\n- **Avatars**: 12 plush characters × 5 states (\`idle\`, \`working\`, \`needs\`, \`paused\`, \`done\`)\n- **License**: MIT\n`,
+      `# Plush Blobs (毛绒萌团)\n\nOriginal fuzzy plush geometric Bot avatars with sculpted cream wool-felt eyes, 5-state expressions, and zero-script declarative motion rigs.\n\n- **Kind**: Bot avatar pack (\`avatar-pack\`, format 1 + declarative \`rig\`)\n- **Mode**: \`fullBleed\` (256×256 WebP)\n- **Avatars**: 12 plush characters × 5 states + transparent plush body & pom-pom rig layers\n- **License**: MIT\n`,
       'utf8',
     )
   }
-  console.log(`Done plush-blobs: max=${maxKb.toFixed(1)} KB, total=${totalKb.toFixed(1)} KB`)
+  console.log(`Done plush-blobs: max=${maxKb.toFixed(1)} KB, added=${totalKb.toFixed(1)} KB`)
 } finally {
   rmSync(tmpDir, { recursive: true, force: true })
 }
