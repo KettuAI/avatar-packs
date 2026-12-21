@@ -3,7 +3,7 @@
   "id": "open-peeps",
   "version": "1.0.0",
   "name": "Open Peeps",
-  "description": "Hand-drawn editorial characters (CC0 1.0 by Pablo Stanley) with native 5-state expressions that adapt to all 8 Kettu palettes.",
+  "description": "Hand-drawn characters (CC0 1.0 by Pablo Stanley) with 5-state expressions that adapt to all 8 Kettu palettes.",
   "locales": {
     "zh-CN": {
       "name": "手绘小人",
