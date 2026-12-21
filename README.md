@@ -19,6 +19,9 @@ Official Bot avatar packs and open format specification for the **Kettu Marketpl
 | [Notionists Crew](./packs/notionists) | 极简线稿人 | `tinted` (CC0 editorial ink portraits; adapts to all 8 Kettu palettes) | 12 (`hacker`, `designer`, `analyst`, `scout`, `writer`, `curator`, `architect`, `ops`, `researcher`, `builder`, `navigator`, `mentor`) | All 5 | CC0-1.0 |
 | [Micah Studio](./packs/micah) | Micah 现代插画 | `fullBleed` (flat-vector portraits by Micah Lanier with studio pastel backdrops) | 12 (`maya`, `leo`, `chloe`, `sam`, `zoe`, `kai`, `nina`, `max`, `aria`, `omar`, `luna`, `finn`) | All 5 | CC-BY-4.0 |
 | [Boring Beam](./packs/boring-beam) | 极简几何脸 | `fullBleed` (ultra-lightweight color-blocked geometric SVG faces, Boring Avatars) | 12 (`cobalt-coral`, `mint-plum`, `amber-ink`, `rose-sky`, `teal-gold`, `violet-peach`, `crimson-cream`, `indigo-lime`, `tangerine-navy`, `emerald-blush`, `slate-cyan`, `orchid-sun`) | All 5 | MIT |
+| [Open Peeps](./packs/open-peeps) | 手绘小人 | `tinted` (CC0 hand-drawn portraits by Pablo Stanley; adapts to all 8 Kettu palettes) | 12 (`aria`, `diego`, `mei`, `theo`, `zara`, `tobias`, `hana`, `mateo`, `claire`, `devon`, `suki`, `felix`) | All 5 | CC0-1.0 |
+| [Facehash](./packs/facehash) | 潮流几何脸 | `fullBleed` (bold minimalist geometric SVG faces with 4 signature eye styles) | 12 (`ember`, `cobalt`, `mint`, `violet`, `amber`, `rose`, `cyan`, `indigo`, `lime`, `coral`, `obsidian`, `orchid`) | All 5 | MIT |
+| [Fun Emoji](./packs/fun-emoji) | 潮酷表情 | `fullBleed` (high-contrast expressive cartoon SVG faces by Davis Uche) | 12 (`sunny`, `bubblegum`, `sky`, `mint`, `coral`, `tangerine`, `lavender`, `butter`, `aqua`, `berry`, `cocoa`, `lime`) | All 5 | CC-BY-4.0 |
 
 ## Create & Contribute Your Own Pack
 
