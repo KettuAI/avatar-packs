@@ -19,6 +19,9 @@
 | [极简线稿人](./packs/notionists) | Notionists Crew | `tinted`（CC0 手绘线稿人物与手势，适配全部 8 色板） | 12 个（极客、设计师、分析师、侦察员、撰稿人、策展人、架构师、运维官、研究员、构建者、领航员、导师） | 完整 5 状态 | CC0-1.0 |
 | [Micah 现代插画](./packs/micah) | Micah Studio | `fullBleed`（Micah Lanier 现代扁平矢量插画人物与柔光底色） | 12 个（玛雅、里奥、克洛伊、山姆、佐伊、凯、妮娜、麦克斯、艾莉亚、奥马尔、露娜、芬恩） | 完整 5 状态 | CC-BY-4.0 |
 | [极简几何脸](./packs/boring-beam) | Boring Beam | `fullBleed`（基于 Boring Avatars 的极简撞色几何笑脸 SVG） | 12 个（钴蓝笑脸、薄荷紫团、琥珀暖阳、莓果晴空、碧湖金光、鸢尾蜜桃、罂粟奶霜、棱镜青柠、橘子海军、三叶草、曜石晴蓝、兰花日光） | 完整 5 状态 | MIT |
+| [手绘小人](./packs/open-peeps) | Open Peeps | `tinted`（Pablo Stanley 开源 CC0 手绘人物，适配全部 8 色板） | 12 个（艾莉亚、迪亚哥、小美、西奥、扎拉、托比亚斯、花奈、马特奥、克莱尔、德文、苏琪、菲利克斯） | 完整 5 状态 | CC0-1.0 |
+| [潮流几何脸](./packs/facehash) | Facehash | `fullBleed`（基于 Facehash 的极简潮流几何脸 SVG，含 4 种标志眼型） | 12 个（炽橙、电蓝、薄荷、电紫、蜜黄、玫瑰、冰青、靛蓝、青柠、珊瑚、黑曜、兰紫） | 完整 5 状态 | MIT |
+| [潮酷表情](./packs/fun-emoji) | Fun Emoji | `fullBleed`（Davis Uche 开源高饱和潮酷卡通表情 SVG） | 12 个（暖阳、泡泡糖、晴空、薄荷糖、珊瑚果、橘子汽水、薰衣草、奶油糖、海盐蓝、野莓、焦糖、青柠） | 完整 5 状态 | CC-BY-4.0 |
 
 ## 社区创作与贡献
 
