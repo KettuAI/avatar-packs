@@ -23,10 +23,12 @@
 | [潮流几何脸](./packs/facehash) | Facehash | `fullBleed`（基于 Facehash 的极简潮流几何脸 SVG，含 4 种标志眼型） | 12 个（炽橙、电蓝、薄荷、电紫、蜜黄、玫瑰、冰青、靛蓝、青柠、珊瑚、黑曜、兰紫） | 完整 5 状态 | MIT |
 | [潮酷表情](./packs/fun-emoji) | Fun Emoji | `fullBleed`（Davis Uche 开源高饱和潮酷卡通表情 SVG） | 12 个（暖阳、泡泡糖、晴空、薄荷糖、珊瑚果、橘子汽水、薰衣草、奶油糖、海盐蓝、野莓、焦糖、青柠） | 完整 5 状态 | CC-BY-4.0 |
 
-## 社区创作与贡献
+## 制作和发布你自己的头像包
 
-- 阅读 [Bot 头像包规范（`SPEC.zh-CN.md`）](./SPEC.zh-CN.md) 与 [贡献指南](./CONTRIBUTING.md)。
-- 复制最小样板 [`templates/starter-pack`](./templates/starter-pack) 起步制作你的头像包。
+头像包请放在你自己的仓库里，在 Kettu 的**市场 › 发布**用你自己的 `@handle` 发布。本仓库只放官方头像包，不接收外部 Pull Request。
+
+- 阅读 [Bot 头像包规范（`SPEC.zh-CN.md`）](./SPEC.zh-CN.md) 与[参与说明](./CONTRIBUTING.zh-CN.md)。
+- 把最小样板 [`templates/starter-pack`](./templates/starter-pack) 复制到你的仓库里，在它的基础上制作。
 - 本地运行一键校验脚本自检合规性：
 
 ```bash

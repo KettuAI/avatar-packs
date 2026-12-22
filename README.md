@@ -23,10 +23,12 @@ Official Bot avatar packs and open format specification for the **Kettu Marketpl
 | [Facehash](./packs/facehash) | 潮流几何脸 | `fullBleed` (bold minimalist geometric SVG faces with 4 signature eye styles) | 12 (`ember`, `cobalt`, `mint`, `violet`, `amber`, `rose`, `cyan`, `indigo`, `lime`, `coral`, `obsidian`, `orchid`) | All 5 | MIT |
 | [Fun Emoji](./packs/fun-emoji) | 潮酷表情 | `fullBleed` (high-contrast expressive cartoon SVG faces by Davis Uche) | 12 (`sunny`, `bubblegum`, `sky`, `mint`, `coral`, `tangerine`, `lavender`, `butter`, `aqua`, `berry`, `cocoa`, `lime`) | All 5 | CC-BY-4.0 |
 
-## Create & Contribute Your Own Pack
+## Create and Publish Your Own Pack
+
+Keep your pack in a repository of your own and publish it under your own `@handle` from **Marketplace › Publish** in Kettu. This repository holds only official packs and does not take outside pull requests.
 
 - Read the [Bot Avatar Pack Specification](./SPEC.md) ([简体中文](./SPEC.zh-CN.md)) and [Contributing Guide](./CONTRIBUTING.md).
-- Copy [`templates/starter-pack`](./templates/starter-pack) as a starting point.
+- Copy [`templates/starter-pack`](./templates/starter-pack) into your repository as a starting point.
 - Validate any pack folder locally:
 
 ```bash
