@@ -84,12 +84,14 @@ Only top-level `avatars.json`, optional `README.md`, `LICENSE` / `LICENSE.txt`, 
 | `name` | Yes | Single-line string (≤ 48 chars) or locale map `{ "en": "...", "zh-CN": "..." }`. |
 | `mode` | Yes | `"tinted"` or `"fullBleed"` (see Section 5). |
 | `defaultPalette` | Optional | Only for `"tinted"` mode. One of: `fox`, `slate`, `sage`, `indigo`, `amber`, `rose`, `cyan`, `plum`. |
-| `states` | Yes | Object mapping state names to relative paths under `assets/`. `idle` is **required**; `working`, `needs`, `paused`, and `done` are optional. |
+| `states` | Yes | Object mapping state names to relative paths under `assets/`. The format requires `idle` only; **a pack listed in the Marketplace needs all five** (see Section 4). |
 | `rig` | Optional | Pure-JSON zero-script declarative motion rig (`v: 1`, ≤ 28 KB per character) describing articulated `body` / `parts` pivots, continuous morphing `face` (`pill-morph`, `felt-morph`, `dual-arc`, `pixel-face`), and spring-popping `accents`. Any `sprite` shapes reference validated square PNG/WebP/SVG files under `assets/`. |
 
 ## 4. The 5 Bot States & Visual Guidelines
 
-| State | Required | When Kettu Shows It | Fallback if Omitted | Recommended Static Visual Cue |
+> **Listing a pack needs all five states.** To publish a pack, or a new version of one, to the Kettu Marketplace, every avatar must have `idle`, `working`, `needs`, `paused`, and `done`. Each is an image in `states`, or is drawn by the avatar's `rig`. A `rig` draws a state when its still picture there differs from the idle one: a pose of that state, its accents, or the face. A `loop` alone does not count, since widgets and small sizes show no motion. A pack that you import from a folder or a file and do not list needs only `idle`, and packs already listed keep working.
+
+| State | Required by the format | When Kettu Shows It | Fallback if Omitted | Recommended Static Visual Cue |
 | --- | --- | --- | --- | --- |
 | `idle` | **Yes** | Resting, picker thumbnail, fallback for older clients | — | Calm centered pose, clear silhouette, welcoming eyes |
 | `working` | Recommended | Bot is actively running one or more tasks | Falls back to `idle` + native indicator | Active posture (wings spread, leaning in, focused eyes) + subtle top-right motion/thinking cue |
@@ -160,4 +162,4 @@ Validate any pack locally with Node.js 20+:
 node scripts/validate.mjs path/to/your-pack
 ```
 
-The validator checks manifest schema, ID formats, file/byte budgets, square PNG/WebP headers, and SVG static sanitization rules matching Kettu's own client and Marketplace checks.
+The validator checks manifest schema, ID formats, file/byte budgets, square PNG/WebP headers, and SVG static sanitization rules matching Kettu's own client and Marketplace checks. It checks the format, so it accepts a pack with only `idle`; Kettu's publish check then names each avatar that misses one of the five states, before anything is uploaded.

@@ -84,12 +84,14 @@ my-avatar-pack/
 | `name` | 必填 | 单行名称（≤ 48 字符）或双语映射 `{ "en": "...", "zh-CN": "..." }`。 |
 | `mode` | 必填 | `"tinted"`（透明套色）或 `"fullBleed"`（全画幅），详见第 5 节。 |
 | `defaultPalette` | 可选 | 仅用于 `"tinted"` 模式，可选：`fox`、`slate`、`sage`、`indigo`、`amber`、`rose`、`cyan`、`plum`。 |
-| `states` | 必填 | 5 状态图片相对路径映射（必须位于 `assets/` 内）。`idle` **必填**，其余 4 态可选。 |
+| `states` | 必填 | 5 状态图片相对路径映射（必须位于 `assets/` 内）。格式只要求 `idle`；**上架 Marketplace 五种都要有**（见第 4 节）。 |
 | `rig` | 可选 | 零脚本纯 JSON 声明式骨骼动效描述（`v: 1`，单角色 ≤ 28 KB），支持关节 `body`/`parts`、连续形变五官 `face`（`pill-morph`/`felt-morph`/`dual-arc`/`pixel-face`）与弹簧 `accents`；引用的 `sprite` 贴图须为 `assets/` 内的合法方形 PNG/WebP/SVG。 |
 
 ## 4. 5 状态差分语义与视觉设计指南
 
-| 状态槽位 | 是否必填 | 触发时机 | 缺省回退 | 静态视觉设计建议 |
+> **上架要求五种状态都有。** 把头像包或它的新版本发布到 Kettu Marketplace 时，每个头像都要有 `idle`、`working`、`needs`、`paused`、`done`，每种状态是 `states` 里的一张图片，或者由该头像的 `rig` 画出来。`rig` 在某个状态的静止画面和 `idle` 不同，才算画出了这个状态：可以是该状态的姿态、点缀（`accents`）或五官。只有 `loop` 不算，因为小组件和小尺寸不播放动效。从文件夹或文件导入、不上架的包仍然只需要 `idle`；已经上架的包照常可用。
+
+| 状态槽位 | 格式是否必填 | 触发时机 | 缺省回退 | 静态视觉设计建议 |
 | --- | --- | --- | --- | --- |
 | `idle` | **必填** | 空闲静止、选择器缩略图、旧客户端兜底 | — | 舒展居中的标准姿态、清晰轮廓、自然眼神 |
 | `working` | 推荐 | Bot 正在执行一个或多个任务 | 回退 `idle` + 原生运行指示 | 明确动态定格姿态（展翅/前倾/专注眼神）+ 右上角克制的思考点或节奏星点 |
@@ -160,4 +162,4 @@ my-avatar-pack/
 node scripts/validate.mjs path/to/your-pack
 ```
 
-校验逻辑与 Kettu 客户端及 Marketplace 服务端规则保持一致。
+校验逻辑与 Kettu 客户端及 Marketplace 服务端规则保持一致。它检查的是格式，所以只有 `idle` 的包也能通过；上架前，Kettu 的发布检查会逐个列出缺状态的头像，这时还什么都没有上传。
