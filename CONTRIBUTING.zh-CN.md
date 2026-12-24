@@ -20,7 +20,8 @@
 cp -R templates/starter-pack ../my-pack
 
 # 2. 编辑 avatars.json，替换 assets/*.svg（或 .webp / .png）
-#    只有 idle 必填；补齐 working、needs、paused、done，Bot 的表情会更生动。
+#    上架要求每个头像五种状态都有：idle、working、needs、paused、done。
+#    只在自己的 Kettu 里导入、不上架的包，有 idle 就够。
 
 # 3. 检查
 node scripts/validate.mjs ../my-pack

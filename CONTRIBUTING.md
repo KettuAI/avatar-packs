@@ -20,7 +20,8 @@ The [publishing guide](https://www.kettu.sh/docs/marketplace/publishing/) lists 
 cp -R templates/starter-pack ../my-pack
 
 # 2. Edit avatars.json and replace assets/*.svg (or .webp / .png)
-#    Only idle is required; adding working, needs, paused and done makes Bots expressive.
+#    To list it, every avatar needs all five states: idle, working, needs, paused and done.
+#    A pack you only import into your own Kettu needs just idle.
 
 # 3. Check it
 node scripts/validate.mjs ../my-pack
